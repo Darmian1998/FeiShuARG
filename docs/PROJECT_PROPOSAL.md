@@ -415,7 +415,8 @@ MVP 预计使用：
 FeishuARG/
 ├─ README.md
 ├─ AGENTS.md
-├─ PROJECT_PROPOSAL.md
+├─ docs/
+│  └─ PROJECT_PROPOSAL.md
 ├─ apps/
 │  ├─ bot-server/
 │  └─ demo-console/
@@ -426,7 +427,6 @@ FeishuARG/
 │  └─ feishu-adapter/
 ├─ content/
 │  └─ echo-ship/
-├─ docs/
 ├─ tests/
 └─ .env.example
 ```
@@ -452,4 +452,3 @@ FeishuARG/
 4. 固化 `GamePlan` JSON Schema；
 5. 先用无 AI 的固定“失联飞船”模板跑通全链路；
 6. 最后接入 AI 世界编译和动态叙事。
-
