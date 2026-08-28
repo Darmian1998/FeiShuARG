@@ -16,6 +16,7 @@ from ..commands import (
     parse_template_entry_request,
 )
 from ..config import Settings
+from ..model_errors import friendly_usage_limit_message
 from ..creation_slots import (
     CONTENT_SCALE_DURATION,
     CONTENT_SCALE_LABEL,
@@ -2060,10 +2061,7 @@ class WorldCreationService:
                 )
             elif isinstance(exc, LoreSearchAccountLimitError):
                 action = "lore_search_account_limit"
-                text = (
-                    "火山账号为豆包模型设置的推理额度已经达到上限。"
-                    "这不是原著设定未识别；请先调整或关闭“安全体验模式”的额度限制。"
-                )
+                text = friendly_usage_limit_message("lore_search")
             else:
                 action = "lore_grounding_failed"
                 text = (

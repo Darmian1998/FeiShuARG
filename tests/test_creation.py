@@ -1399,7 +1399,10 @@ class CreationTests(unittest.TestCase):
         )
 
         self.assertEqual(reply.action, "lore_search_account_limit")
-        self.assertIn("安全体验模式", reply.text)
+        self.assertIn("资料查询额度当前已经用完", reply.text)
+        self.assertIn("设定已经保留", reply.text)
+        self.assertNotIn("火山", reply.text)
+        self.assertNotIn("安全体验模式", reply.text)
 
     def test_internal_summary_and_creation_jargon_are_not_shown(self) -> None:
         turn = DiscoveryTurn(

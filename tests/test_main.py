@@ -191,6 +191,20 @@ class ExtractTextTests(unittest.TestCase):
         self.assertNotIn("Session", text)
         self.assertNotIn("token", text.lower())
 
+    def test_deployment_success_naturally_explains_image_quota_fallback(self) -> None:
+        text = deployment_success_text(
+            "雪山最后一班缆车",
+            media_notice=(
+                "🎨 **专属画面这次没有赶上开场**\n\n"
+                "绘图服务当前的使用额度已经到上限，游戏可以继续。"
+            ),
+        )
+
+        self.assertIn("专属画面这次没有赶上开场", text)
+        self.assertIn("游戏可以继续", text)
+        self.assertNotIn("SetLimitExceeded", text)
+        self.assertNotIn("429", text)
+
     def test_group_message_text_removes_bot_mention_placeholder(self) -> None:
         mentions = [SimpleNamespace(key="@_user_1")]
         self.assertEqual(

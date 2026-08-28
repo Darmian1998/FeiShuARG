@@ -3,6 +3,11 @@ from __future__ import annotations
 from threading import Lock
 from uuid import uuid4
 
+from ..model_errors import (
+    friendly_usage_limit_message,
+    is_model_usage_limit_error,
+)
+
 
 WORLD_DEPLOYMENT_INTERACTION = "world_deployment"
 
@@ -76,6 +81,8 @@ def is_timeout_error(exc: BaseException) -> bool:
 
 
 def deployment_failure_text(exc: BaseException, *, stage: str) -> str:
+    if is_model_usage_limit_error(exc):
+        return friendly_usage_limit_message("world_compilation")
     if exc.__class__.__name__ == "WorldDraftNotReadyError":
         return (
             "⚠️ **这份世界还没有设定完整**\n\n"

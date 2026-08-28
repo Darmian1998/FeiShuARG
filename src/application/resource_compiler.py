@@ -6,6 +6,7 @@ import logging
 import time
 
 from ..config import Settings
+from ..model_errors import is_model_usage_limit_error
 from ..npc import NPC_EVENT_BEATS, NPC_PROFILES, NpcProfile, resolve_npc
 from ..presentation_assets import FREE_WORLD_PRESET_ID
 from ..providers.image_generation import (
@@ -41,6 +42,8 @@ class CompiledResourceBundle:
         default_factory=dict
     )
     failures: list[str] = field(default_factory=list)
+    image_failure_codes: set[str] = field(default_factory=set)
+    usage_limited_kinds: set[str] = field(default_factory=set)
 
     def cleanup(self) -> None:
         for image in [*self.scene_images.values(), *self.clue_images.values()]:
@@ -159,6 +162,12 @@ class GamePlanResourceCompiler:
                 except Exception as exc:
                     failure = f"{kind}:{asset_id}:{exc}"
                     bundle.failures.append(failure)
+                    if kind in {"scene", "clue"}:
+                        error_code = getattr(exc, "code", None)
+                        if error_code:
+                            bundle.image_failure_codes.add(str(error_code))
+                    if is_model_usage_limit_error(exc):
+                        bundle.usage_limited_kinds.add(kind)
                     LOGGER.warning(
                         "GamePlan 资源编译任务失败，当前资源将独立降级：kind=%s asset_id=%s error=%s",
                         kind,

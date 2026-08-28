@@ -115,7 +115,9 @@ def count_volcengine_tokens(
             last_error = exc
             response = None
     if response is None:
-        raise LLMConfigurationError(f"火山分词 API 调用失败：{last_error}")
+        raise LLMConfigurationError(
+            f"火山分词 API 调用失败：{last_error}"
+        ) from last_error
     payload = response.json()
     data = payload.get("data")
     if not isinstance(data, list) or len(data) != len(texts):

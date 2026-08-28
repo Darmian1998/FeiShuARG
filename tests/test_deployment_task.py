@@ -82,6 +82,17 @@ class DeploymentTaskTests(unittest.TestCase):
         self.assertIn("自动执行结构修复重试", text)
         self.assertNotIn("上下文", text)
 
+    def test_usage_limit_failure_has_natural_retry_copy(self) -> None:
+        error = RuntimeError("request failed")
+        error.__cause__ = RuntimeError("code=SetLimitExceeded")
+
+        text = deployment_failure_text(error, stage="compiling")
+
+        self.assertIn("创作额度当前已经用完", text)
+        self.assertIn("草稿和设定都已完整保留", text)
+        self.assertNotIn("SetLimitExceeded", text)
+        self.assertNotIn("429", text)
+
 
 if __name__ == "__main__":
     unittest.main()

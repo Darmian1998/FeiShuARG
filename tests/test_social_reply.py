@@ -31,6 +31,11 @@ class FakeStructuredModel:
         }
 
 
+class UsageLimitedStructuredModel:
+    def invoke(self, messages):
+        raise RuntimeError("code=SetLimitExceeded")
+
+
 class SocialReplyTests(unittest.TestCase):
     def test_model_receives_only_minimal_social_envelope(self):
         model = FakeStructuredModel("听起来今天挺累的。先歇一会儿也好。")
@@ -97,6 +102,19 @@ class SocialReplyTests(unittest.TestCase):
         text = render_social_fallback("creation:creative", "今天有点烦")
         self.assertNotIn("草稿", text)
         self.assertNotIn("当前阶段", text)
+
+    def test_usage_limit_uses_natural_deterministic_reply(self):
+        service = SocialReplyService(
+            SimpleNamespace(social_reply_mode="model"),
+            structured_model=UsageLimitedStructuredModel(),
+        )
+
+        reply = service.reply(user_message="你好", phase="lobby")
+
+        self.assertTrue(reply.fallback_used)
+        self.assertTrue(reply.usage_limited)
+        self.assertIn("即兴回应额度当前已经用完", reply.text)
+        self.assertNotIn("SetLimitExceeded", reply.text)
 
 
 if __name__ == "__main__":

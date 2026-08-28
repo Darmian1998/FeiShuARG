@@ -92,6 +92,9 @@ class VolcengineImageGenerationTests(unittest.TestCase):
 
         message = str(raised.exception)
         self.assertIn("InputTextSensitiveContentDetected", message)
+        self.assertEqual(raised.exception.code, "InputTextSensitiveContentDetected")
+        self.assertEqual(raised.exception.status_code, 400)
+        self.assertEqual(raised.exception.request_id, "req_1")
         self.assertNotIn(prompt, message)
         self.assertNotIn("secret", message)
 

@@ -6,6 +6,10 @@ import logging
 
 from ..config import Settings
 from ..feishu import FeishuGateway
+from ..model_errors import (
+    friendly_usage_limit_message,
+    is_model_usage_limit_error,
+)
 from ..npc import NpcProfile, npc_delivery_from_card
 from ..providers.tts import TTSProvider, create_tts_provider
 from ..store import Store
@@ -110,8 +114,13 @@ class VoiceDeliveryService:
                 },
             )
             return audio_message_id
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("生成或发送 NPC 语音失败：speaker_id=%s", profile.id)
+            if is_model_usage_limit_error(exc):
+                self._send_usage_limit_notice_once(
+                    session_id=session_id,
+                    card_message_id=card_message_id,
+                )
             return None
         finally:
             if clip is not None:
@@ -133,6 +142,37 @@ class VoiceDeliveryService:
             if metadata.get("cache_key") == cache_key:
                 return str(resource["resource_id"])
         return None
+
+    def _send_usage_limit_notice_once(
+        self,
+        *,
+        session_id: str,
+        card_message_id: str,
+    ) -> None:
+        try:
+            for resource in self.store.session_resources(session_id):
+                if resource.get("resource_type") != "model_usage_limit_notice":
+                    continue
+                metadata = resource.get("metadata") or {}
+                if isinstance(metadata, str):
+                    try:
+                        metadata = json.loads(metadata)
+                    except ValueError:
+                        continue
+                if metadata.get("surface") == "voice":
+                    return
+            self.gateway.reply_text(
+                card_message_id,
+                friendly_usage_limit_message("voice"),
+            )
+            self.store.record_resource(
+                session_id,
+                "model_usage_limit_notice",
+                f"voice:{card_message_id}",
+                {"surface": "voice"},
+            )
+        except Exception:
+            LOGGER.exception("发送语音额度提示失败：session_id=%s", session_id)
 
     def attach_card(
         self,

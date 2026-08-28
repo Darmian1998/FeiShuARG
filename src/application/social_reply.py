@@ -10,6 +10,10 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..config import Settings
+from ..model_errors import (
+    friendly_usage_limit_message,
+    is_model_usage_limit_error,
+)
 from ..providers.llm import LLMUsage, create_chat_model, extract_usage
 
 
@@ -58,6 +62,7 @@ class SocialReplyResponse:
     mode: str
     fallback_used: bool
     generated_text: str | None = None
+    usage_limited: bool = False
 
 
 def social_surface(phase: str) -> str:
@@ -182,11 +187,17 @@ class SocialReplyService:
             generated_text = validate_social_text(response["parsed"].text)
         except Exception as exc:
             LOGGER.warning("轻度闲聊回复生成失败，使用确定性降级：%s", exc)
+            usage_limited = is_model_usage_limit_error(exc)
             return SocialReplyResponse(
-                text=fallback,
+                text=(
+                    friendly_usage_limit_message("social")
+                    if usage_limited
+                    else fallback
+                ),
                 usage=usage,
                 mode=self.mode,
                 fallback_used=True,
+                usage_limited=usage_limited,
             )
 
         if self.mode == "shadow":

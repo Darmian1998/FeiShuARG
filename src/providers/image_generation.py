@@ -19,7 +19,18 @@ MAX_PROMPT_CHARS = 2400
 
 
 class ImageGenerationError(RuntimeError):
-    pass
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str | None = None,
+        status_code: int | None = None,
+        request_id: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.status_code = status_code
+        self.request_id = request_id
 
 
 @dataclass(frozen=True)
@@ -81,7 +92,10 @@ class VolcengineImageGenerationProvider:
             request_id = response.headers.get("x-request-id", "")
             raise ImageGenerationError(
                 f"火山生图失败：HTTP {response.status_code}, code={code}, "
-                f"request_id={request_id or 'unknown'}"
+                f"request_id={request_id or 'unknown'}",
+                code=str(code),
+                status_code=response.status_code,
+                request_id=request_id or None,
             )
 
         payload = response.json()

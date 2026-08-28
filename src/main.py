@@ -66,6 +66,10 @@ from .config import ConfigError, Settings
 from .creation_slots import extract_creation_preference_slots
 from .feishu import FeishuGateway
 from .message_boundary import obvious_external_reply
+from .model_errors import (
+    friendly_usage_limit_message,
+    is_model_usage_limit_error,
+)
 from .progress_copy import gameplay_progress_copy, intent_progress_copy, progress_copy
 from .reset_cards import (
     HISTORICAL_CLEANUP_CANCEL_ACTION,
@@ -124,17 +128,25 @@ def resolve_card_action_name(action: object) -> str:
     return ""
 
 
-def deployment_success_text(title: str, *, single_player: bool = True) -> str:
+def deployment_success_text(
+    title: str,
+    *,
+    single_player: bool = True,
+    media_notice: str | None = None,
+) -> str:
     channel_copy = (
         "单人模式接下来直接在游戏群里游玩。"
         if single_player
         else "多人模式的个人行动在机器人私聊完成，共同结果会进入游戏群。"
     )
-    return (
+    text = (
         f"✅《{title}》已经开始。\n\n"
         "游戏群、角色设定和第一条线索都已经准备好了。"
         + channel_copy
     )
+    if media_notice:
+        text += f"\n\n{media_notice}"
+    return text
 
 
 def creation_ready_status(
@@ -894,11 +906,15 @@ def run() -> None:
                 progress_message_id,
                 reply,
             )
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("自然语言自由创建失败")
             worker_gateway.update_progress_card(
                 progress_message_id,
-                "这次没有理解成功，当前内容没有被错误修改。可以换种说法再试一次。",
+                (
+                    friendly_usage_limit_message("world_input")
+                    if is_model_usage_limit_error(exc)
+                    else "这次没有理解成功，当前内容没有被错误修改。可以换种说法再试一次。"
+                ),
                 streaming=False,
             )
         finally:
@@ -940,11 +956,15 @@ def run() -> None:
                 progress_message_id,
                 creation_turn.reply,
             )
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("自然语言创建对话失败：draft_id=%s", draft_id)
             worker_gateway.update_progress_card(
                 progress_message_id,
-                "这次没有理解成功，原来的设定仍然保留。可以换种说法再试一次。",
+                (
+                    friendly_usage_limit_message("world_input")
+                    if is_model_usage_limit_error(exc)
+                    else "这次没有理解成功，原来的设定仍然保留。可以换种说法再试一次。"
+                ),
                 streaming=False,
             )
         finally:
@@ -1155,12 +1175,16 @@ def run() -> None:
                 )
             except Exception:
                 LOGGER.exception("保存场景对话上下文失败")
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("私聊流式回复失败")
             try:
                 worker_gateway.update_progress_card(
                     card_message_id,
-                    "我刚才没理解你的意思。当前场景没有变化，你可以再说一遍，或者说得具体一点。",
+                    (
+                        friendly_usage_limit_message("narrative")
+                        if is_model_usage_limit_error(exc)
+                        else "我刚才没理解你的意思。当前场景没有变化，你可以再说一遍，或者说得具体一点。"
+                    ),
                     streaming=False,
                 )
             except Exception:
@@ -1510,12 +1534,16 @@ def run() -> None:
                 user_message=user_message,
                 assistant_reply=reply,
             )
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("意图兜底失败")
             try:
                 worker_gateway.update_progress_card(
                     card_message_id,
-                    "我还没判断准你想问什么。可以换一种更具体的说法。",
+                    (
+                        friendly_usage_limit_message("intent")
+                        if is_model_usage_limit_error(exc)
+                        else "我还没判断准你想问什么。可以换一种更具体的说法。"
+                    ),
                     streaming=False,
                 )
             except Exception:
@@ -1608,7 +1636,7 @@ def run() -> None:
                 card_message_id=card_message_id,
             )
             worker_gateway.update_card(card_message_id, result_card)
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("重置范围 Mini 兜底失败")
             try:
                 context = load_reset_flow_context(settings, worker_store, open_id)
@@ -1617,7 +1645,11 @@ def run() -> None:
                     build_reset_scope_card(
                         context,
                         available_reset_scopes(context),
-                        notice=reset_turn.message,
+                        notice=(
+                            friendly_usage_limit_message("intent")
+                            if is_model_usage_limit_error(exc)
+                            else reset_turn.message
+                        ),
                     ),
                 )
             except Exception:
@@ -1691,7 +1723,7 @@ def run() -> None:
                 card_message_id,
                 build_world_input_card(compacted),
             )
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("压缩卡片世界描述失败")
             try:
                 if submitted is not None:
@@ -1700,13 +1732,21 @@ def run() -> None:
                         card_message_id,
                         build_world_input_card(
                             restored,
-                            error="这次整理没有完成，原始分段仍然保留，可以继续或稍后重试。",
+                            error=(
+                                friendly_usage_limit_message("world_input")
+                                if is_model_usage_limit_error(exc)
+                                else "这次整理没有完成，原始分段仍然保留，可以继续或稍后重试。"
+                            ),
                         ),
                     )
                 else:
                     worker_gateway.update_progress_card(
                         card_message_id,
-                        "这次整理没有完成，请重新打开自由创建。",
+                        (
+                            friendly_usage_limit_message("world_input")
+                            if is_model_usage_limit_error(exc)
+                            else "这次整理没有完成，请重新打开自由创建。"
+                        ),
                         streaming=False,
                     )
             except Exception:
@@ -1920,7 +1960,7 @@ def run() -> None:
                     )
             except Exception:
                 LOGGER.exception("写入世界输入硬保护状态失败")
-        except Exception:
+        except Exception as exc:
             LOGGER.exception("处理卡片世界描述失败")
             try:
                 if submitted is not None:
@@ -1937,7 +1977,11 @@ def run() -> None:
                         open_id,
                         build_world_input_card(
                             restored,
-                            error="这次整理没有完成，内容仍然保留。请重试完成描述。",
+                            error=(
+                                friendly_usage_limit_message("world_input")
+                                if is_model_usage_limit_error(exc)
+                                else "这次整理没有完成，内容仍然保留。请重试完成描述。"
+                            ),
                         ),
                     )
                     collection.bind_card_message(
@@ -1949,7 +1993,11 @@ def run() -> None:
                 else:
                     worker_gateway.update_progress_card(
                         card_message_id,
-                        "这次整理没有完成，请重新打开自由创建。",
+                        (
+                            friendly_usage_limit_message("world_input")
+                            if is_model_usage_limit_error(exc)
+                            else "这次整理没有完成，请重新打开自由创建。"
+                        ),
                         streaming=False,
                     )
             except Exception:
@@ -2057,6 +2105,7 @@ def run() -> None:
                     title,
                     single_player=int(deployed_plan.get("player_count") or 1)
                     == 1,
+                    media_notice=result.deployment.media_notice,
                 ),
                 streaming=False,
             )
@@ -3186,11 +3235,15 @@ def run() -> None:
                             "创建对话 LLM 用量：total=%s",
                             creation_turn.reply.usage.total_tokens,
                         )
-            except Exception:
+            except Exception as exc:
                 LOGGER.exception("补充世界细节失败")
                 gateway.reply_text(
                     message.message_id,
-                    "我刚才没理解你的意思，不过前面的设定都还在。你不用重来，可以再说一遍，或者只说想改哪一处。",
+                    (
+                        friendly_usage_limit_message("world_input")
+                        if is_model_usage_limit_error(exc)
+                        else "我刚才没理解你的意思，不过前面的设定都还在。你不用重来，可以再说一遍，或者只说想改哪一处。"
+                    ),
                 )
             return
 
@@ -3240,11 +3293,15 @@ def run() -> None:
                     generated.usage.output_tokens,
                     generated.usage.total_tokens,
                 )
-            except Exception:
+            except Exception as exc:
                 LOGGER.exception("LLM 调用失败")
                 gateway.reply_text(
                     message.message_id,
-                    "🛠️ 模型刚才没接上，游戏状态没受影响。稍后再试一次就行。",
+                    (
+                        friendly_usage_limit_message("narrative")
+                        if is_model_usage_limit_error(exc)
+                        else "🛠️ 模型刚才没接上，游戏状态没受影响。稍后再试一次就行。"
+                    ),
                 )
             return
 
@@ -3343,11 +3400,15 @@ def run() -> None:
                             preparation.memory_scope or "lobby",
                         )
                     return
-            except Exception:
+            except Exception as exc:
                 LOGGER.exception("私聊场景判断失败")
                 gateway.reply_text(
                     message.message_id,
-                    "我刚才没听懂你的游戏意图。你可以说“我现在能做什么”，或者直接调查当前线索。",
+                    (
+                        friendly_usage_limit_message("intent")
+                        if is_model_usage_limit_error(exc)
+                        else "我刚才没听懂你的游戏意图。你可以说“我现在能做什么”，或者直接调查当前线索。"
+                    ),
                 )
                 return
 

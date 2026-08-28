@@ -11,6 +11,7 @@ from src.application.deployment import (
     build_game_chat_title,
     role_card_world_name,
 )
+from src.providers.image_generation import ImageGenerationError
 from src.cards import build_document_clue_card
 from src.presentation_assets import (
     CLUE_IMAGE_ASSETS,
@@ -211,7 +212,11 @@ class DeploymentDocumentTests(unittest.TestCase):
         gateway.send_document_clue_card.return_value = "clue_message_1"
         settings = SimpleNamespace(image_enabled=True, tts_enabled=False)
         failed_provider = Mock()
-        failed_provider.generate.side_effect = RuntimeError("temporary failure")
+        failed_provider.generate.side_effect = ImageGenerationError(
+            "火山生图失败",
+            code="SetLimitExceeded",
+            status_code=429,
+        )
         service = WorldDeploymentService(
             settings,
             store,
@@ -219,11 +224,16 @@ class DeploymentDocumentTests(unittest.TestCase):
             image_provider=failed_provider,
         )
 
-        service.deploy(
+        result = service.deploy(
             plan.model_dump(mode="json"),
             [Player(open_id="ou_owner", codename="发起人", consented=True)],
             organizer_open_id="ou_owner",
         )
+
+        self.assertIn("专属画面这次没有赶上开场", result.media_notice or "")
+        self.assertIn("绘图额度当前已经用完", result.media_notice or "")
+        self.assertNotIn("SetLimitExceeded", result.media_notice or "")
+        self.assertNotIn("429", result.media_notice or "")
 
         npc_ids = [
             call.args[2].id for call in gateway.send_npc_card.call_args_list

@@ -13,6 +13,7 @@ from ..cards import (
 )
 from ..config import Settings
 from ..feishu import FeishuGateway
+from ..model_errors import friendly_usage_limit_message
 from ..image_prompts import ImagePromptSpec, render_game_image_prompt
 from ..npc import resolve_npc
 from ..presentation_assets import (
@@ -233,6 +234,7 @@ class DeploymentResult:
     chat_id: str
     document_id: str
     document_url: str
+    media_notice: str | None = None
 
 
 @dataclass(frozen=True)
@@ -246,6 +248,15 @@ class PreparedSceneAsset:
 class PreparedClueDocument:
     document_id: str
     document_url: str
+
+
+def build_media_notice(bundle: CompiledResourceBundle) -> str | None:
+    notices: list[str] = []
+    if bundle.usage_limited_kinds.intersection({"scene", "clue"}):
+        notices.append(friendly_usage_limit_message("image"))
+    if "speech" in bundle.usage_limited_kinds:
+        notices.append(friendly_usage_limit_message("voice"))
+    return "\n\n".join(notices) or None
 
 
 class WorldDeploymentService:
@@ -1200,6 +1211,7 @@ class WorldDeploymentService:
                 chat_id=chat_id,
                 document_id=primary_document_id,
                 document_url=primary_document_url,
+                media_notice=build_media_notice(bundle),
             )
         except Exception:
             self.store.set_session_status(session_id, "cleanup_failed")

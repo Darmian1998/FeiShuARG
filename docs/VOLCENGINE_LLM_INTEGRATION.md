@@ -94,7 +94,11 @@ ARK_IMAGE_TIMEOUT_SECONDS=180
 ARK_IMAGE_WATERMARK=false
 ```
 
-当前代码通过独立 `VolcengineImageGenerationProvider` 调用 `/api/v3/images/generations`。自由创建开局时生成当前场景图和一张共享线索图；玩家首次进入其他场景时，根据该场景的 `visual_brief` 懒生成新图，同一场景再次进入直接复用飞书 image key。固定模板继续使用本地专属图片。接口返回 Base64 后立即落入独立临时目录，上传飞书完成后删除；提示词、图片正文和 API Key 不写日志。
+当前代码通过独立 `VolcengineImageGenerationProvider` 调用 `/api/v3/images/generations`。自由创建的 `GamePlan` 通过校验后，会并行预编译本局场景图和线索图，再按确定顺序上传并缓存为飞书资源；固定模板继续使用本地专属图片。接口返回 Base64 后立即落入独立临时目录，上传飞书完成后删除；提示词、图片正文和 API Key 不写日志。
+
+图片任务彼此独立，单张失败不会阻断开局。若服务返回 `SetLimitExceeded` 或 `QuotaExceeded`，系统只在发起人的开局结果中说明“专属画面暂时没有赶上开场”，并提示本局仍可使用文字线索和已有配图继续；不向玩家暴露 HTTP 状态、供应商错误码或模型内部状态。额度恢复后重新开局会重新编译媒体资源。
+
+同样的边界适用于世界编译、设定理解、意图识别、叙事、联网资料查询和语音。程序在异常链及供应商响应体中识别账户用量上限，按当前交互场景给出自然提示；单纯的瞬时并发限流仍提示稍后重试，不会误报为账户额度耗尽。
 
 ### 3.4 升级触发条件
 

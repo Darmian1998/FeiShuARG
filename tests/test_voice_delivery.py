@@ -55,6 +55,11 @@ class FakeProvider:
         return AudioClip(path=self.path, duration_ms=1250)
 
 
+class UsageLimitedProvider:
+    def synthesize(self, profile, dialogue):
+        raise RuntimeError("code=SetLimitExceeded")
+
+
 class VoiceDeliveryTests(unittest.TestCase):
     def test_game_level_voice_switch_blocks_tts_and_audio_delivery(self) -> None:
         store = FakeStore()
@@ -173,6 +178,38 @@ class VoiceDeliveryTests(unittest.TestCase):
         self.assertEqual(result, "audio_message_id")
         self.assertEqual(gateway.replied, ("card_cached", "cached_file_key"))
         provider.synthesize.assert_not_called()
+
+    def test_voice_usage_limit_is_explained_once_per_session(self) -> None:
+        store = FakeStore()
+        gateway = Mock()
+        service = VoiceDeliveryService(
+            SimpleNamespace(tts_enabled=True, tts_speed=1.25),
+            store,
+            gateway,
+            provider=UsageLimitedProvider(),
+        )
+
+        for card_message_id in ("card1", "card2"):
+            result = service.attach(
+                session_id="s1",
+                card_message_id=card_message_id,
+                profile=NPC_PROFILES["summit_signal"],
+                dialogue="不要切断线路。",
+            )
+            self.assertIsNone(result)
+
+        gateway.reply_text.assert_called_once()
+        notice = gateway.reply_text.call_args.args[1]
+        self.assertIn("角色语音额度当前已经用完", notice)
+        self.assertNotIn("SetLimitExceeded", notice)
+        self.assertEqual(
+            [
+                args
+                for args in store.resources
+                if args[1] == "model_usage_limit_notice"
+            ][0][3],
+            {"surface": "voice"},
+        )
 
 
 if __name__ == "__main__":

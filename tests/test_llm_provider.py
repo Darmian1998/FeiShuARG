@@ -2,6 +2,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+import httpx
+
+from src.model_errors import is_model_usage_limit_error
 from src.providers.llm import (
     LLMConfigurationError,
     count_volcengine_tokens,
@@ -90,6 +93,23 @@ class LLMProviderTests(unittest.TestCase):
         )
         self.assertEqual(kwargs["json"]["text"], ["system", "schema", "payload"])
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer secret")
+
+    def test_tokenization_preserves_usage_limit_response_in_exception_chain(self) -> None:
+        settings = self._model_settings()
+        request = httpx.Request(
+            "POST", "https://ark.example/api/v3/tokenization"
+        )
+        response = httpx.Response(
+            429,
+            json={"error": {"code": "SetLimitExceeded"}},
+            request=request,
+        )
+
+        with patch("src.providers.llm.httpx.post", return_value=response):
+            with self.assertRaises(LLMConfigurationError) as raised:
+                count_volcengine_tokens(settings, ["payload"])
+
+        self.assertTrue(is_model_usage_limit_error(raised.exception))
 
 
 if __name__ == "__main__":
