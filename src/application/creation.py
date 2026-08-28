@@ -33,6 +33,7 @@ from ..presentation_assets import FREE_WORLD_PRESET_ID
 from ..providers.llm import LLMUsage
 from ..providers.lore_search import (
     LoreSearchAccountLimitError,
+    LoreSearchProvider,
     LoreSearchResult,
     LoreSearchNotActivatedError,
     LoreSearchRateLimitedError,
@@ -160,10 +161,6 @@ class TemplateSelectionClassifier(Protocol):
         user_message: str,
         candidates: list[dict],
     ) -> Any: ...
-
-
-class LoreSearchProvider(Protocol):
-    def search(self, query: str) -> LoreSearchResult: ...
 
 
 @dataclass(frozen=True)

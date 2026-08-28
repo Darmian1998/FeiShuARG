@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import logging
 import re
 import time
-from typing import Any
+from typing import Any, Protocol
 
 import httpx
 
@@ -21,6 +21,10 @@ class LoreSearchResult:
     summary: str
     sources: list[str]
     total_tokens: int = 0
+
+
+class LoreSearchProvider(Protocol):
+    def search(self, query: str) -> LoreSearchResult: ...
 
 
 class LoreSearchNotActivatedError(RuntimeError):
