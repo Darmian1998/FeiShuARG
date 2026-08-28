@@ -14,6 +14,21 @@ class StreamingCardTests(unittest.TestCase):
         card = FeishuGateway._build_progress_card("生成完成", streaming=False)
         self.assertEqual(card["elements"][0]["content"], "生成完成")
 
+    def test_schema_v2_progress_card_can_update_a_clicked_button_card(self) -> None:
+        card = FeishuGateway._build_progress_card(
+            "处理完成",
+            streaming=False,
+            schema_v2=True,
+        )
+
+        self.assertEqual(card["schema"], "2.0")
+        self.assertTrue(card["config"]["update_multi"])
+        self.assertNotIn("elements", card)
+        self.assertEqual(
+            card["body"]["elements"][0]["content"],
+            "处理完成",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

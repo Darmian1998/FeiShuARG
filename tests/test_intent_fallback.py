@@ -65,6 +65,18 @@ SETTINGS = SimpleNamespace(
 
 
 class IntentFallbackTests(unittest.TestCase):
+    def test_creation_vocabulary_is_corrected_before_mini_classification(self):
+        agent = FakeIntentAgent(intent="start_template", confidence=0.95)
+
+        result = IntentFallbackService(SETTINGS, agent=agent).classify(
+            phase="lobby",
+            user_message="我想体验单人模块",
+        )
+
+        self.assertEqual(result.result.intent, "start_template")
+        self.assertEqual(agent.calls, 1)
+        self.assertEqual(agent.last_kwargs["user_message"], "我想体验单人模板")
+
     def test_named_theme_vetoes_incorrect_template_route(self):
         agent = FakeIntentAgent(intent="start_template", confidence=0.95)
         result = IntentFallbackService(

@@ -103,7 +103,13 @@ def bootstrap_template_registry(store) -> None:
     store.sync_template_presets(load_bundled_template_records())
 
 
-def render_template_catalog(records: list[dict]) -> str:
+def render_template_catalog(
+    records: list[dict],
+    *,
+    preferred_play_mode: str | None = None,
+    preferred_player_count: int | None = None,
+    preferred_content_scale: str | None = None,
+) -> str:
     lines = [f"**{len(records)} 个世界已经准备好了**", ""]
     for record in sorted(records, key=lambda item: item["sort_order"]):
         catalog = record["catalog_json"]
@@ -117,14 +123,41 @@ def render_template_catalog(records: list[dict]) -> str:
                 "",
             ]
         )
+    confirmed: list[str] = []
+    remaining: list[str] = []
+    if preferred_play_mode == "single":
+        confirmed.append("单人体验")
+    elif preferred_play_mode == "multiplayer":
+        confirmed.append(
+            f"{preferred_player_count} 人多人体验"
+            if preferred_player_count
+            else "多人体验"
+        )
+        remaining.append("具体参与成员")
+    else:
+        remaining.append(
+            f"参与方式（单人，或 {MULTIPLAYER_MIN_PLAYERS}～"
+            f"{MULTIPLAYER_MAX_PLAYERS} 人多人）"
+        )
+
+    scale_labels = {"short": "轻量", "standard": "完整", "long": "丰富"}
+    if preferred_content_scale in scale_labels:
+        confirmed.append(f"{scale_labels[preferred_content_scale]}内容")
+    else:
+        remaining.append("内容量")
+    remaining.append("想避开的题材")
+
+    lines.extend(["---", "这里列的是**故事模板**。"])
+    if confirmed:
+        lines.extend(
+            [
+                f"已经保留：**{'、'.join(confirmed)}**。",
+                "选中世界后会直接沿用，不会重复询问已经确认的设置。",
+            ]
+        )
     lines.extend(
         [
-            "---",
-            "这里列的是**故事模板**，不是人数模式。选中世界后，再分别设置：",
-            f"- **参与方式**：单人，或 {MULTIPLAYER_MIN_PLAYERS}～"
-            f"{MULTIPLAYER_MAX_PLAYERS} 人多人",
-            "- **内容量**：轻量、完整或丰富",
-            "- **内容边界**：想避开的题材",
+            f"之后还需要确认：{'、'.join(remaining)}。",
             "",
             "想进入哪一个，直接说序号或名字就可以。",
         ]

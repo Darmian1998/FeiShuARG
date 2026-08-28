@@ -34,6 +34,7 @@ from .cards import (
     build_world_preview_card,
     build_world_input_submitted_card,
 )
+from .card_styles import prepare_card_for_delivery
 from .commands import (
     CANCEL_CREATE_COMMAND,
     CONFIRM_CREATE_COMMAND,
@@ -474,6 +475,7 @@ def run() -> None:
         target_owner_open_id: str,
         card_message_id: str,
         clear_conversation_after: bool = False,
+        source_schema_v2: bool = False,
     ) -> None:
         worker_store = Store(settings)
         worker_gateway = FeishuGateway(settings)
@@ -491,6 +493,7 @@ def run() -> None:
                 card_message_id,
                 text,
                 streaming=False,
+                schema_v2=source_schema_v2,
             )
         except Exception:
             LOGGER.exception("重置整个游戏失败：open_id=%s", requester_open_id)
@@ -499,6 +502,7 @@ def run() -> None:
                     card_message_id,
                     "这次没有完成整局重置，当前记录仍然保留，可以稍后重试。",
                     streaming=False,
+                    schema_v2=source_schema_v2,
                 )
             except Exception:
                 LOGGER.exception("更新整局重置失败卡片失败")
@@ -512,6 +516,7 @@ def run() -> None:
         reconfigure_plan: GameReconfigurePlan,
         card_message_id: str,
         clear_conversation_after: bool = False,
+        source_schema_v2: bool = False,
     ) -> None:
         worker_store = Store(settings)
         worker_gateway = FeishuGateway(settings)
@@ -533,6 +538,7 @@ def run() -> None:
                     "确认最终预览后才会创建新游戏。"
                 ),
                 streaming=False,
+                schema_v2=source_schema_v2,
             )
             worker_gateway.send_card(
                 "open_id",
@@ -545,6 +551,7 @@ def run() -> None:
                 card_message_id,
                 f"⚠️ **这次没有进入重新配置**\n\n{str(exc)}",
                 streaming=False,
+                schema_v2=source_schema_v2,
             )
         finally:
             with restart_lock:
@@ -589,6 +596,7 @@ def run() -> None:
                 card_message_id,
                 text,
                 streaming=False,
+                schema_v2=True,
             )
         except Exception as exc:
             LOGGER.exception("清理历史游戏失败：session_id=%s", session_id)
@@ -596,6 +604,7 @@ def run() -> None:
                 card_message_id,
                 f"⚠️ **这局历史游戏没有清理完成**\n\n{str(exc)}",
                 streaming=False,
+                schema_v2=True,
             )
         finally:
             with historical_cleanup_lock:
@@ -644,6 +653,7 @@ def run() -> None:
                     + "\n\n当前运行中的游戏没有变化。"
                 ),
                 streaming=False,
+                schema_v2=True,
             )
         finally:
             with historical_cleanup_lock:
@@ -2178,6 +2188,7 @@ def run() -> None:
         restart_plan: GameRestartPlan,
         card_message_id: str,
         clear_conversation_after: bool = False,
+        source_schema_v2: bool = False,
     ) -> None:
         worker_store = Store(settings)
         worker_gateway = FeishuGateway(settings)
@@ -2199,6 +2210,7 @@ def run() -> None:
                     "已经准备好的资源，没有重新生成。"
                 ),
                 streaming=False,
+                schema_v2=source_schema_v2,
             )
             LOGGER.info(
                 "游戏重新初始化完成：source_session_id=%s new_session_id=%s reused_resources=%s",
@@ -2215,6 +2227,7 @@ def run() -> None:
                     f"{str(exc)}\n\n有点不巧，不过上一局的记录还在，再试一次不会丢。"
                 ),
                 streaming=False,
+                schema_v2=source_schema_v2,
             )
         finally:
             with restart_lock:
@@ -3383,7 +3396,15 @@ def run() -> None:
                 {"type": wire_type, "content": wire_content}
             )
         if card is not None:
-            response.card = CallBackCard({"type": "raw", "data": card})
+            response.card = CallBackCard(
+                {
+                    "type": "raw",
+                    "data": prepare_card_for_delivery(
+                        card,
+                        force_schema_v2=True,
+                    ),
+                }
+            )
         return response
 
     def on_card_action(
@@ -3782,6 +3803,7 @@ def run() -> None:
                         reconfigure_plan,
                         message_id,
                         clear_conversation_after,
+                        True,
                     )
                     return card_action_response(
                         card=build_markdown_info_card(
@@ -3817,6 +3839,7 @@ def run() -> None:
                         restart_plan,
                         message_id,
                         clear_conversation_after,
+                        True,
                     )
                     return card_action_response(
                         card=build_markdown_info_card(
@@ -3849,12 +3872,14 @@ def run() -> None:
                         context.session_owner_open_id or open_id,
                         message_id,
                         clear_conversation_after,
+                        True,
                     )
                     return card_action_response(
                         card=build_markdown_info_card(
                             title="正在重置整个游戏",
                             markdown_content=(
-                                "正在取消草稿，并清理当前 Session、临时群、文档和权限。"
+                                "正在取消未完成的草稿，并收好当前游戏的临时群、"
+                                "线索文档和权限。"
                             ),
                             template="red",
                         ),

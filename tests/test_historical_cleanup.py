@@ -87,7 +87,7 @@ class HistoricalCleanupTests(unittest.TestCase):
         batch = str(
             build_historical_cleanup_many_confirmation_card(resolution.candidates)
         )
-        self.assertIn("确认全部清理", batch)
+        self.assertIn("全部清理", batch)
         self.assertIn("other_finished", batch)
 
 

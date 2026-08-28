@@ -6,6 +6,7 @@ from src.card_styles import (
     CARD_BUTTON_DANGER,
     CARD_BUTTON_FILLED,
     CARD_BUTTON_OUTLINE,
+    prepare_card_for_delivery,
 )
 from src.cards import (
     build_content_scale_card,
@@ -89,6 +90,9 @@ class CardButtonStyleTests(unittest.TestCase):
             set(types)
             <= {CARD_BUTTON_OUTLINE, CARD_BUTTON_FILLED, CARD_BUTTON_DANGER}
         )
+        for card in cards:
+            delivered = prepare_card_for_delivery(card)
+            self.assertTrue(delivered["config"]["update_multi"])
 
     def test_secondary_primary_and_danger_semantics_stay_distinct(self) -> None:
         state = WorldInputState(
@@ -102,6 +106,24 @@ class CardButtonStyleTests(unittest.TestCase):
         editor_types = button_types(build_world_input_card(state))
 
         self.assertEqual(editor_types, [CARD_BUTTON_OUTLINE, CARD_BUTTON_FILLED])
+
+    def test_unspecified_button_width_defaults_to_compact_not_full_row(self) -> None:
+        delivered = prepare_card_for_delivery(
+            {
+                "config": {"wide_screen_mode": True},
+                "elements": [
+                    {
+                        "tag": "button",
+                        "type": CARD_BUTTON_OUTLINE,
+                        "name": "utility_action",
+                        "text": {"tag": "plain_text", "content": "取消"},
+                    }
+                ],
+            }
+        )
+
+        button = delivered["body"]["elements"][0]
+        self.assertEqual(button["width"], "default")
 
 
 if __name__ == "__main__":

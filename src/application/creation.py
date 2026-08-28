@@ -259,7 +259,13 @@ class WorldCreationService:
             f"**✅ 已记住：{'、'.join(preferences)}**\n\n" if preferences else ""
         )
         return CreationReply(
-            text=preference_note + self.catalog_text(),
+            text=preference_note
+            + render_template_catalog(
+                self.store.available_template_presets(),
+                preferred_play_mode=preferred_play_mode,
+                preferred_player_count=preferred_player_count,
+                preferred_content_scale=preferred_content_scale,
+            ),
             ready=False,
             action="show_template_catalog",
         )

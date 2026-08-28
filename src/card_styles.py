@@ -80,23 +80,32 @@ def _schema_v2_element(node):
         for key, value in node.items()
     }
     if converted.get("tag") == "button":
-        converted.setdefault("width", "fill")
+        # Width is a product decision made by the card factory. Utility buttons
+        # stay compact unless the caller explicitly opts into a full row.
+        converted.setdefault("width", "default")
         if converted.pop("action_type", None) == "form_submit":
             converted["form_action_type"] = "submit"
     return converted
 
 
-def prepare_card_for_delivery(card: dict) -> dict:
+def prepare_card_for_delivery(
+    card: dict,
+    *,
+    force_schema_v2: bool = False,
+) -> dict:
     """Upgrade button cards to schema 2.0 so fill width is actually rendered."""
 
-    if card.get("schema") == "2.0" or not _contains_tag(card, "button"):
+    if card.get("schema") == "2.0":
+        return deepcopy(card)
+    if not force_schema_v2 and not _contains_tag(card, "button"):
         return deepcopy(card)
     converted = deepcopy(card)
     elements = _schema_v2_element(converted.pop("elements", []))
     config = dict(converted.get("config") or {})
     config["width_mode"] = "fill"
-    if _contains_tag(card, "form"):
-        config["update_multi"] = True
+    # Feishu rejects schema 2.0 interactive cards when update_multi is false,
+    # including ordinary button rows that are not wrapped in a form.
+    config["update_multi"] = True
     converted["schema"] = "2.0"
     converted["config"] = config
     converted["body"] = {"elements": elements}

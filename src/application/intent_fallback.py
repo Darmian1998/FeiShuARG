@@ -8,6 +8,7 @@ from threading import Event, Lock
 
 from ..agents.intent_router_agent import IntentResult, IntentRouterAgent
 from ..commands import (
+    canonicalize_creation_vocabulary,
     looks_like_custom_world_request,
     model_identity_reply,
     parse_lifecycle_request,
@@ -56,6 +57,11 @@ class IntentFallbackService:
         recent_dialog: list[dict[str, str]] | None = None,
         decision_context: dict[str, object] | None = None,
     ) -> IntentDecision:
+        routing_message = (
+            canonicalize_creation_vocabulary(user_message)
+            if phase == "lobby" or phase.startswith("creation:")
+            else user_message
+        )
         if phase == "lobby":
             recent_dialog = [
                 item
@@ -72,16 +78,16 @@ class IntentFallbackService:
                 }
             ]
         normalized = re.sub(
-            r"[\s，,。！？!?、：:]+", "", user_message.strip().lower()
+            r"[\s，,。！？!?、：:]+", "", routing_message.strip().lower()
         )[:300]
         if (
             phase == "lobby"
-            and parse_lifecycle_request(user_message) is None
+            and parse_lifecycle_request(routing_message) is None
             and not any(
                 marker in normalized
                 for marker in ("退出", "结束", "重置", "清空", "清理", "收掉")
             )
-            and looks_like_custom_world_request(user_message)
+            and looks_like_custom_world_request(routing_message)
         ):
             return IntentDecision(
                 result=IntentResult(intent="start_free", confidence=1.0),
@@ -164,7 +170,7 @@ class IntentFallbackService:
         try:
             generated = self.agent.classify(
                 phase=phase,
-                user_message=user_message,
+                user_message=routing_message,
                 recent_dialog=recent_dialog,
                 decision_context=decision_context,
             )
@@ -174,7 +180,7 @@ class IntentFallbackService:
             if (
                 phase == "lobby"
                 and result.intent == "start_template"
-                and looks_like_custom_world_request(user_message)
+                and looks_like_custom_world_request(routing_message)
             ):
                 # A named theme/world belongs to free creation even when the Mini
                 # model over-generalizes first-person "想玩" as template entry.

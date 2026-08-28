@@ -85,8 +85,11 @@ class FeishuGateway:
         )
 
     @staticmethod
-    def _card_content(card: dict) -> str:
-        return json.dumps(prepare_card_for_delivery(card), ensure_ascii=False)
+    def _card_content(card: dict, *, force_schema_v2: bool = False) -> str:
+        return json.dumps(
+            prepare_card_for_delivery(card, force_schema_v2=force_schema_v2),
+            ensure_ascii=False,
+        )
 
     @staticmethod
     def _ensure_success(response: object, action: str) -> None:
@@ -147,12 +150,22 @@ class FeishuGateway:
         return response.data.message_id
 
     @staticmethod
-    def _build_progress_card(text: str, *, streaming: bool) -> dict:
+    def _build_progress_card(
+        text: str,
+        *,
+        streaming: bool,
+        schema_v2: bool = False,
+    ) -> dict:
         content = f"{text} ▌" if streaming else text
-        return {
+        card = {
             "config": {"wide_screen_mode": True},
             "elements": [{"tag": "markdown", "content": content}],
         }
+        return (
+            prepare_card_for_delivery(card, force_schema_v2=True)
+            if schema_v2
+            else card
+        )
 
     def reply_progress_card(self, message_id: str, text: str) -> str:
         body = (
@@ -189,13 +202,22 @@ class FeishuGateway:
         )
 
     def update_progress_card(
-        self, message_id: str, text: str, *, streaming: bool
+        self,
+        message_id: str,
+        text: str,
+        *,
+        streaming: bool,
+        schema_v2: bool = False,
     ) -> None:
         body = (
             PatchMessageRequestBody.builder()
             .content(
                 json.dumps(
-                    self._build_progress_card(text, streaming=streaming),
+                    self._build_progress_card(
+                        text,
+                        streaming=streaming,
+                        schema_v2=schema_v2,
+                    ),
                     ensure_ascii=False,
                 )
             )
@@ -210,10 +232,16 @@ class FeishuGateway:
         response = self.client.im.v1.message.patch(request)
         self._ensure_success(response, "更新生成中卡片")
 
-    def update_card(self, message_id: str, card: dict) -> None:
+    def update_card(
+        self,
+        message_id: str,
+        card: dict,
+        *,
+        schema_v2: bool = False,
+    ) -> None:
         body = (
             PatchMessageRequestBody.builder()
-            .content(self._card_content(card))
+            .content(self._card_content(card, force_schema_v2=schema_v2))
             .build()
         )
         request = (

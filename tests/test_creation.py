@@ -302,6 +302,10 @@ class CreationTests(unittest.TestCase):
         selected = service.continue_template_selection("ou_test", "第1个")
 
         self.assertIn("已记住：单人体验", catalog.text)
+        self.assertIn("已经保留：**单人体验**", catalog.text)
+        self.assertIn("不会重复询问已经确认的设置", catalog.text)
+        self.assertIn("之后还需要确认：内容量、想避开的题材", catalog.text)
+        self.assertNotIn("参与方式（单人", catalog.text)
         self.assertEqual(selected.action, "show_config")
         self.assertEqual(store.draft["brief_json"]["_play_mode"], "single")
         self.assertEqual(store.draft["brief_json"]["player_count"], 1)
@@ -320,6 +324,10 @@ class CreationTests(unittest.TestCase):
         selected = service.continue_template_selection("ou_test", "第1个")
 
         self.assertIn("单人体验、丰富内容", catalog.text)
+        self.assertIn("已经保留：**单人体验、丰富内容**", catalog.text)
+        self.assertIn("之后还需要确认：想避开的题材", catalog.text)
+        self.assertNotIn("参与方式（单人", catalog.text)
+        self.assertNotIn("之后还需要确认：内容量", catalog.text)
         self.assertEqual(selected.action, "show_preview")
         self.assertTrue(selected.ready)
         brief = store.draft["brief_json"]

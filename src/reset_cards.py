@@ -65,6 +65,27 @@ def _context_value(
     }
 
 
+def _build_compact_action_pair(first: dict, second: dict) -> dict:
+    columns: list[dict] = []
+    for button in (first, second):
+        compact = dict(button)
+        compact["width"] = "default"
+        columns.append(
+            {
+                "tag": "column",
+                "width": "auto",
+                "vertical_align": "top",
+                "elements": [compact],
+            }
+        )
+    return {
+        "tag": "column_set",
+        "flex_mode": "stretch",
+        "horizontal_spacing": "default",
+        "columns": columns,
+    }
+
+
 def build_reset_scope_card(
     context: ResetFlowContext,
     scopes: tuple[ResetScope, ...],
@@ -121,20 +142,18 @@ def build_historical_cleanup_confirmation_card(
                     "只处理这一个已结束的 Session；当前运行中的游戏和正在编译的草稿不会改变。"
                 ),
             },
-            build_full_width_button_row(
+            _build_compact_action_pair(
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_DANGER,
                     "name": HISTORICAL_CLEANUP_CONFIRM_ACTION,
-                    "text": {"tag": "plain_text", "content": "确认清理"},
+                    "text": {"tag": "plain_text", "content": "清理这局"},
                     "value": {
                         "action": HISTORICAL_CLEANUP_CONFIRM_ACTION,
                         "session_id": session_id,
                         "title": title,
                     },
-                }
-            ),
-            build_full_width_button_row(
+                },
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_OUTLINE,
@@ -145,7 +164,7 @@ def build_historical_cleanup_confirmation_card(
                         "session_id": session_id,
                         "title": title,
                     },
-                }
+                },
             ),
         ],
     }
@@ -205,29 +224,27 @@ def build_historical_cleanup_many_confirmation_card(candidates) -> dict:
                     + "\n\n当前运行中的游戏不会改变。"
                 ),
             },
-            build_full_width_button_row(
+            _build_compact_action_pair(
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_DANGER,
                     "name": HISTORICAL_CLEANUP_MANY_CONFIRM_ACTION,
-                    "text": {"tag": "plain_text", "content": "确认全部清理"},
+                    "text": {"tag": "plain_text", "content": "全部清理"},
                     "value": {
                         "action": HISTORICAL_CLEANUP_MANY_CONFIRM_ACTION,
                         "session_ids": session_ids,
                     },
-                }
-            ),
-            build_full_width_button_row(
+                },
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_OUTLINE,
                     "name": HISTORICAL_CLEANUP_MANY_CANCEL_ACTION,
-                    "text": {"tag": "plain_text", "content": "保留这些记录"},
+                    "text": {"tag": "plain_text", "content": "保留记录"},
                     "value": {
                         "action": HISTORICAL_CLEANUP_MANY_CANCEL_ACTION,
                         "session_ids": session_ids,
                     },
-                }
+                },
             ),
         ],
     }
@@ -241,69 +258,85 @@ def build_reset_confirmation_card(
     confirmation_id: str | None = None,
 ) -> dict:
     title, description = _SCOPE_COPY[scope]
+    question = {
+        ResetScope.STORY: "要重新整理这个故事吗？",
+        ResetScope.DRAFT: "要放弃这次创建吗？",
+        ResetScope.GAME: "要结束并清理这一局吗？",
+        ResetScope.RESTART: "要用同一个世界重新开始吗？",
+        ResetScope.RECONFIGURE: "要保留世界并重新选择内容量吗？",
+    }.get(scope, f"要{title}吗？")
+    confirm_label = {
+        ResetScope.STORY: "重新整理",
+        ResetScope.DRAFT: "放弃创建",
+        ResetScope.GAME: "结束并清理",
+        ResetScope.RESTART: "重新开始",
+        ResetScope.RECONFIGURE: "重新选择",
+    }.get(scope, "确认")
+    cancel_label = {
+        ResetScope.STORY: "保留故事",
+        ResetScope.DRAFT: "继续创建",
+        ResetScope.GAME: "继续游戏",
+        ResetScope.RESTART: "继续当前局",
+        ResetScope.RECONFIGURE: "继续当前局",
+    }.get(scope, "先不重置")
     warning = {
-        ResetScope.STORY: "当前故事会清空，但会在内部历史中保留上一版。",
-        ResetScope.DRAFT: "当前创建草稿和输入卡会被取消。",
+        ResetScope.STORY: "我会收起当前版本，带你重新整理故事。",
+        ResetScope.DRAFT: "我会取消当前草稿和尚未完成的输入。",
         ResetScope.GAME: (
-            "当前草稿会取消；已经开局时，还会清理临时群、文档和权限。"
+            "我会取消未完成的草稿；如果游戏已经开始，还会收好临时群、"
+            "线索文档和权限。"
         ),
         ResetScope.RESTART: (
-            "当前游戏资源会先清理，再部署同一世界的新 Session。"
+            "我会先收好当前游戏资源，再用同一个世界创建新的游戏群和开场。"
         ),
         ResetScope.RECONFIGURE: (
-            "当前游戏资源会先清理；世界设定保留，随后返回内容量选择，暂时不会直接开局。"
+            "我会收好当前游戏资源并保留世界设定，然后让你重新选择内容量。"
         ),
     }.get(scope, description)
     if clear_conversation:
-        warning += "\n\n同时会清空你的个人对话上下文。"
+        warning += "\n\n同时，我也会忘记此前与你的个人聊天。"
+    confirm_button = {
+        "tag": "button",
+        "type": (
+            CARD_BUTTON_DANGER
+            if scope in {ResetScope.GAME, ResetScope.DRAFT}
+            else CARD_BUTTON_OUTLINE
+        ),
+        "name": RESET_CONFIRM_ACTION,
+        "text": {"tag": "plain_text", "content": confirm_label},
+        "value": {
+            **_context_value(
+                context,
+                scope,
+                clear_conversation=clear_conversation,
+            ),
+            "action": RESET_CONFIRM_ACTION,
+            "confirmation_id": confirmation_id or "",
+        },
+    }
+    cancel_button = {
+        "tag": "button",
+        "type": CARD_BUTTON_OUTLINE,
+        "name": RESET_CANCEL_ACTION,
+        "text": {"tag": "plain_text", "content": cancel_label},
+        "value": {
+            "action": RESET_CANCEL_ACTION,
+            "scope": scope.value,
+            "confirmation_id": confirmation_id or "",
+        },
+    }
     return {
         "config": {"wide_screen_mode": True, "update_multi": False},
         "header": {
             "template": "red" if scope in {ResetScope.GAME, ResetScope.DRAFT} else "yellow",
-            "title": {"tag": "plain_text", "content": f"尚未重置：确认{title}？"},
+            "title": {"tag": "plain_text", "content": question},
         },
         "elements": [
             {
                 "tag": "markdown",
-                "content": (
-                    "**当前内容还没有变化。** 点击“确认重置”后才会执行；"
-                    "也可以直接回复“确认重置”或“取消”。\n\n" + warning
-                ),
+                "content": f"确认后，{warning}",
             },
-            build_full_width_button_row(
-                {
-                    "tag": "button",
-                    "type": (
-                        CARD_BUTTON_DANGER
-                        if scope in {ResetScope.GAME, ResetScope.DRAFT}
-                        else CARD_BUTTON_OUTLINE
-                    ),
-                    "name": RESET_CONFIRM_ACTION,
-                    "text": {"tag": "plain_text", "content": "确认重置"},
-                    "value": {
-                        **_context_value(
-                            context,
-                            scope,
-                            clear_conversation=clear_conversation,
-                        ),
-                        "action": RESET_CONFIRM_ACTION,
-                        "confirmation_id": confirmation_id or "",
-                    },
-                }
-            ),
-            build_full_width_button_row(
-                {
-                    "tag": "button",
-                    "type": CARD_BUTTON_OUTLINE,
-                    "name": RESET_CANCEL_ACTION,
-                    "text": {"tag": "plain_text", "content": "取消"},
-                    "value": {
-                        "action": RESET_CANCEL_ACTION,
-                        "scope": scope.value,
-                        "confirmation_id": confirmation_id or "",
-                    },
-                }
-            ),
+            _build_compact_action_pair(confirm_button, cancel_button),
         ],
     }
 

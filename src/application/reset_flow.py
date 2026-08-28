@@ -122,6 +122,8 @@ def parse_reset_intent(text: str) -> ResetIntent | None:
                 "全部状态",
                 "所有内容",
                 "全部内容",
+                "所有游戏",
+                "全部游戏",
                 "整个游戏",
                 "整个流程",
                 "一切",

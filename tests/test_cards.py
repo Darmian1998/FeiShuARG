@@ -72,6 +72,19 @@ class CardTests(unittest.TestCase):
         self.assertNotIn('"tag": "note"', serialized)
         self.assertIn("这部分只发送给你", serialized)
 
+    def test_forced_schema_v2_keeps_static_callback_results_on_v2(self) -> None:
+        delivered = prepare_card_for_delivery(
+            {
+                "config": {"wide_screen_mode": True},
+                "elements": [{"tag": "markdown", "content": "处理完成"}],
+            },
+            force_schema_v2=True,
+        )
+
+        self.assertEqual(delivered["schema"], "2.0")
+        self.assertTrue(delivered["config"]["update_multi"])
+        self.assertEqual(delivered["body"]["elements"][0]["content"], "处理完成")
+
     def test_content_scale_card_requires_an_explicit_bounded_choice(self) -> None:
         card = build_content_scale_card(
             draft_id="d1",

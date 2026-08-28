@@ -12,6 +12,8 @@ from src.application.reset_flow import (
 )
 from src.agents.intent_router_agent import IntentRouterAgent
 from src.reset_cards import (
+    build_historical_cleanup_confirmation_card,
+    build_historical_cleanup_many_confirmation_card,
     RESET_CONFIRM_ACTION,
     RESET_SCOPE_SELECT_ACTION,
     build_reset_confirmation_card,
@@ -62,6 +64,8 @@ class ResetFlowTests(unittest.TestCase):
             "重置本局设置": ResetScope.CONFIG,
             "放弃本次创建": ResetScope.DRAFT,
             "重置整个游戏": ResetScope.GAME,
+            "重置所有游戏": ResetScope.GAME,
+            "重置全部游戏": ResetScope.GAME,
             "重置一下状态": ResetScope.GAME,
             "我想重新开始": ResetScope.RESTART,
             "重新开始游戏": ResetScope.RESTART,
@@ -97,7 +101,12 @@ class ResetFlowTests(unittest.TestCase):
         )
         serialized = str(card)
         self.assertIn("保留世界，重新选择内容量", serialized)
-        self.assertIn("暂时不会直接开局", str(build_reset_confirmation_card(current, ResetScope.RECONFIGURE)))
+        confirmation = str(
+            build_reset_confirmation_card(current, ResetScope.RECONFIGURE)
+        )
+        self.assertIn("保留世界设定", confirmation)
+        self.assertIn("重新选择内容量", confirmation)
+        self.assertNotIn("Session", confirmation)
 
     def test_mini_reset_scope_output_is_structured_and_non_executing(self) -> None:
         game = IntentRouterAgent._parse_output("G|0.97", phase="reset_scope")
@@ -232,8 +241,11 @@ class ResetFlowTests(unittest.TestCase):
         self.assertTrue(selection_actions)
         self.assertEqual(set(selection_actions), {RESET_SCOPE_SELECT_ACTION})
         self.assertEqual(confirm_button["name"], RESET_CONFIRM_ACTION)
-        self.assertIn("尚未重置", confirmation["header"]["title"]["content"])
-        self.assertEqual(confirm_button["text"]["content"], "确认重置")
+        self.assertEqual(
+            confirmation["header"]["title"]["content"],
+            "要放弃这次创建吗？",
+        )
+        self.assertEqual(confirm_button["text"]["content"], "放弃创建")
         self.assertEqual(confirm_button["value"]["draft_id"], "d1")
         selection_text = str(selection)
         self.assertIn("让机器人忘记之前的聊天", selection_text)
@@ -251,6 +263,55 @@ class ResetFlowTests(unittest.TestCase):
             if button["name"] == RESET_CONFIRM_ACTION
         )
         self.assertTrue(compound_button["value"]["clear_conversation"])
+
+    def test_game_reset_confirmation_is_natural_and_compact(self) -> None:
+        current = context(
+            session_id="s1",
+            session_owner_open_id="ou_test",
+            session_player_count=1,
+            is_session_owner=True,
+        )
+
+        card = build_reset_confirmation_card(current, ResetScope.GAME)
+        buttons = card_buttons(card)
+        button_row = card["elements"][-1]
+
+        self.assertEqual(card["header"]["title"]["content"], "要结束并清理这一局吗？")
+        self.assertNotIn("尚未重置", str(card))
+        self.assertNotIn("Session", str(card))
+        self.assertEqual(
+            [button["text"]["content"] for button in buttons],
+            ["结束并清理", "继续游戏"],
+        )
+        self.assertEqual(len(button_row["columns"]), 2)
+        self.assertTrue(
+            all(
+                column["elements"][0]["width"] == "default"
+                for column in button_row["columns"]
+            )
+        )
+
+    def test_historical_cleanup_confirmations_keep_utility_buttons_compact(self) -> None:
+        cards = (
+            build_historical_cleanup_confirmation_card(
+                session_id="s1",
+                title="上一局",
+            ),
+            build_historical_cleanup_many_confirmation_card(
+                [SimpleNamespace(session_id="s1", title="上一局")]
+            ),
+        )
+
+        for card in cards:
+            with self.subTest(title=card["header"]["title"]["content"]):
+                button_row = card["elements"][-1]
+                self.assertEqual(len(button_row["columns"]), 2)
+                self.assertTrue(
+                    all(
+                        column["elements"][0]["width"] == "default"
+                        for column in button_row["columns"]
+                    )
+                )
 
     def test_reset_turn_orchestrator_uses_action_plan_for_every_branch(self) -> None:
         class FakeStore:

@@ -2,6 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from src.commands import (
+    canonicalize_creation_vocabulary,
     HELP_TEXT,
     CONFIRM_CREATE_COMMAND,
     LLM_TEST_COMMAND,
@@ -514,6 +515,24 @@ class ExtractTextTests(unittest.TestCase):
         self.assertEqual(colloquial_two_player.play_mode, "multiplayer")
         self.assertEqual(colloquial_two_player.player_count, 2)
         self.assertIsNone(parse_template_entry_request("有哪些单人模板"))
+
+    def test_template_entry_tolerates_module_typo_without_starting_free_world(self) -> None:
+        parsed = parse_template_entry_request("我想玩单人模块")
+
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed.play_mode, "single")
+        self.assertEqual(parsed.player_count, 1)
+        self.assertIsNone(extract_custom_world_subject("我想玩单人模块"))
+        self.assertEqual(
+            canonicalize_creation_vocabulary("我想玩丰富的单人模块"),
+            "我想玩丰富的单人模板",
+        )
+        real_world_module = "我想玩空间站能源模块故障主题"
+        self.assertEqual(
+            canonicalize_creation_vocabulary(real_world_module),
+            real_world_module,
+        )
+        self.assertIsNotNone(extract_custom_world_subject(real_world_module))
 
     def test_template_entry_slots_are_independent_of_word_order(self) -> None:
         cases = (

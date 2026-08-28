@@ -74,6 +74,18 @@ def _normalize_intent(text: str) -> str:
     return re.sub(r"[\s，,。！？!?、：:]+", "", text.strip().lower())
 
 
+def canonicalize_creation_vocabulary(text: str) -> str:
+    """Correct product-term typos without rewriting real story vocabulary."""
+    corrected = text.strip().replace("模版", "模板").replace("摸板", "模板")
+    corrected = re.sub(
+        r"(单人|多人)模块(?=$|模式|玩法|创建|轻量|完整|丰富)",
+        r"\1模板",
+        corrected,
+    )
+    corrected = corrected.replace("模块模式", "模板模式")
+    return corrected
+
+
 @dataclass(frozen=True)
 class LifecycleRequest:
     exit_game: bool = False
@@ -399,7 +411,7 @@ def is_template_create_request(text: str) -> bool:
 
 
 def parse_template_entry_request(text: str) -> TemplateEntryRequest | None:
-    normalized = _normalize_intent(text)
+    normalized = _normalize_intent(canonicalize_creation_vocabulary(text))
     if any(
         word in normalized
         for word in (
@@ -499,7 +511,9 @@ def parse_free_create_request(text: str) -> str | None:
 
 def extract_custom_world_subject(text: str) -> str | None:
     """Return the user-named theme after removing generic creation wording."""
-    normalized = _normalize_intent(text).rstrip("吧啊呢吗呀啦")
+    normalized = _normalize_intent(
+        canonicalize_creation_vocabulary(text)
+    ).rstrip("吧啊呢吗呀啦")
     if not normalized or any(
         marker in normalized
         for marker in ("有哪些", "有什么", "怎么", "如何", "能不能", "是否")
