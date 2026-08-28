@@ -86,7 +86,7 @@ class GameRestartTests(unittest.TestCase):
             store = Store(settings)
             gateway = Mock()
             gateway.create_chat.return_value = "new_chat"
-            gateway.send_card.side_effect = ["new_host", "new_role"]
+            gateway.send_card.side_effect = ["new_host", "new_role", "new_choices"]
             gateway.send_image_card.return_value = "new_image_message"
             gateway.send_npc_card.return_value = "new_npc"
             gateway.get_document_url.side_effect = (
@@ -158,6 +158,24 @@ class GameRestartTests(unittest.TestCase):
                 self.assertEqual(
                     gateway.send_image_card.call_args.args[2],
                     "existing_image_key",
+                )
+                ordered_messages: list[str] = []
+                for method_call in gateway.method_calls:
+                    if method_call[0] == "send_image_card":
+                        ordered_messages.append("scene")
+                    elif method_call[0] == "send_document_clue_card":
+                        ordered_messages.append("clue")
+                    elif method_call[0] == "send_card":
+                        header = method_call.args[2]["header"]["title"]["content"]
+                        if header == "🎮 你想先做什么？":
+                            ordered_messages.append("choices")
+                self.assertLess(
+                    ordered_messages.index("scene"),
+                    ordered_messages.index("clue"),
+                )
+                self.assertLess(
+                    ordered_messages.index("clue"),
+                    ordered_messages.index("choices"),
                 )
                 gateway.delete_chat.assert_called_once_with("old_chat")
                 new_resources = store.session_resources(

@@ -172,6 +172,31 @@ def build_role_card(
     }
 
 
+def build_opening_choice_card(
+    *,
+    next_steps: list[str],
+    action_context: dict[str, str | int] | None = None,
+) -> dict:
+    elements: list[dict] = [
+        {
+            "tag": "markdown",
+            "content": (
+                "场景和起始线索都已经出现。先看完它们，再选择你想采取的第一步；"
+                "也可以直接用自己的话告诉我。"
+            ),
+        }
+    ]
+    elements.extend(_gameplay_step_elements(next_steps, action_context))
+    return {
+        "config": {"wide_screen_mode": True, "update_multi": False},
+        "header": {
+            "template": "blue",
+            "title": {"tag": "plain_text", "content": "🎮 你想先做什么？"},
+        },
+        "elements": elements,
+    }
+
+
 def build_game_host_welcome_card(
     *,
     world_title: str,

@@ -280,7 +280,11 @@ class DeploymentDocumentTests(unittest.TestCase):
             clue_card_kwargs["summary"], build_clue_card_summary(plan.clues[0])
         )
         self.assertNotIn(plan.clues[0].content, clue_card_kwargs["summary"])
-        role_card_call = gateway.send_card.call_args
+        role_card_call = next(
+            call
+            for call in gateway.send_card.call_args_list
+            if call.args[2]["header"]["title"]["content"] == "🪪 身份卡"
+        )
         self.assertEqual(role_card_call.args[:2], ("chat_id", "chat_1"))
         role_card = role_card_call.args[2]
         self.assertEqual(role_card["header"]["title"]["content"], "🪪 身份卡")
@@ -318,10 +322,31 @@ class DeploymentDocumentTests(unittest.TestCase):
             initial_runtime,
             plan.roles[0].id,
         )
+        choice_card_call = next(
+            call
+            for call in gateway.send_card.call_args_list
+            if call.args[2]["header"]["title"]["content"]
+            == "🎮 你想先做什么？"
+        )
+        choice_card_text = str(choice_card_call.args[2])
         for option in executable_options:
-            self.assertIn(option, role_card_text)
+            self.assertNotIn(option, role_card_text)
+            self.assertIn(option, choice_card_text)
         for option in set(plan.acts[0].private_options) - set(executable_options):
             self.assertNotIn(option, role_card_text)
+            self.assertNotIn(option, choice_card_text)
+        ordered_messages: list[str] = []
+        for method_call in gateway.method_calls:
+            if method_call[0] == "send_image_card":
+                ordered_messages.append("scene")
+            elif method_call[0] == "send_document_clue_card":
+                ordered_messages.append("clue")
+            elif method_call[0] == "send_card":
+                header = method_call.args[2]["header"]["title"]["content"]
+                if header == "🎮 你想先做什么？":
+                    ordered_messages.append("choices")
+        self.assertLess(ordered_messages.index("scene"), ordered_messages.index("clue"))
+        self.assertLess(ordered_messages.index("clue"), ordered_messages.index("choices"))
         host_card_calls = [
             call
             for call in gateway.send_card.call_args_list

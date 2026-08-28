@@ -6,7 +6,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-from ..cards import build_game_host_welcome_card, build_role_card
+from ..cards import (
+    build_game_host_welcome_card,
+    build_opening_choice_card,
+    build_role_card,
+)
 from ..config import Settings
 from ..feishu import FeishuGateway
 from ..image_prompts import ImagePromptSpec, render_game_image_prompt
@@ -323,6 +327,51 @@ class WorldDeploymentService:
             dialogue,
         )
 
+    def _send_opening_choices(
+        self,
+        *,
+        session_id: str,
+        receive_id_type: str,
+        receive_id: str,
+        plan: GamePlan,
+        runtime: dict,
+        runtime_version: int,
+        role_id: str,
+        scene_id: str,
+    ) -> None:
+        next_steps = RuntimeAffordanceService().next_steps(
+            plan,
+            runtime,
+            role_id,
+            current_scene=scene_id,
+        )
+        if not next_steps:
+            return
+        message_id = self.gateway.send_card(
+            receive_id_type,
+            receive_id,
+            build_opening_choice_card(
+                next_steps=next_steps,
+                action_context={
+                    "session_id": session_id,
+                    "runtime_version": runtime_version,
+                    "scene_id": scene_id,
+                },
+            ),
+        )
+        self.store.record_resource(
+            session_id,
+            "opening_choice_card_message",
+            message_id,
+            {
+                "recipient": receive_id,
+                "visibility": (
+                    "single_group" if receive_id_type == "chat_id" else "private"
+                ),
+                "role_id": role_id,
+            },
+        )
+
     @staticmethod
     def _resource_metadata(resource: dict) -> dict:
         metadata = resource.get("metadata") or {}
@@ -480,18 +529,7 @@ class WorldDeploymentService:
                 secret=role.secret,
                 goal=role.goal,
                 starting_scene=plan.acts[0].entry_beat,
-                opening_options=RuntimeAffordanceService().next_steps(
-                    plan,
-                    runtime,
-                    role.id,
-                    current_scene=plan.presentation.scene_id,
-                ),
                 private_role=False,
-                action_context={
-                    "session_id": session_id,
-                    "runtime_version": runtime_version,
-                    "scene_id": plan.presentation.scene_id,
-                },
             ),
         )
         initial_document_id = documents[initial_clue.id]
@@ -515,6 +553,16 @@ class WorldDeploymentService:
                 "visibility": "single_group",
                 "replayed": True,
             },
+        )
+        self._send_opening_choices(
+            session_id=session_id,
+            receive_id_type="chat_id",
+            receive_id=chat_id,
+            plan=plan,
+            runtime=runtime,
+            runtime_version=runtime_version,
+            role_id=role.id,
+            scene_id=plan.presentation.scene_id,
         )
         return DeploymentResult(
             session_id=session_id,
@@ -695,18 +743,7 @@ class WorldDeploymentService:
                     secret=role.secret,
                     goal=role.goal,
                     starting_scene=plan.acts[0].entry_beat,
-                    opening_options=RuntimeAffordanceService().next_steps(
-                        plan,
-                        runtime,
-                        role.id,
-                        current_scene=plan.presentation.scene_id,
-                    ),
                     private_role=False,
-                    action_context={
-                        "session_id": target_session_id,
-                        "runtime_version": runtime_version,
-                        "scene_id": plan.presentation.scene_id,
-                    },
                 ),
             )
             initial_document_id = documents[initial_clue.id]
@@ -730,6 +767,16 @@ class WorldDeploymentService:
                     "visibility": "single_group",
                     "replayed": True,
                 },
+            )
+            self._send_opening_choices(
+                session_id=target_session_id,
+                receive_id_type="chat_id",
+                receive_id=target_chat_id,
+                plan=plan,
+                runtime=runtime,
+                runtime_version=runtime_version,
+                role_id=role.id,
+                scene_id=plan.presentation.scene_id,
             )
             self.store.set_session_status(target_session_id, "running")
             self.store.mark_session_restarted(source_session_id)
@@ -981,17 +1028,6 @@ class WorldDeploymentService:
                 if single_group_mode
                 else plan.public_intro
             )
-            if not single_group_mode:
-                self._send_npc_moment(
-                    session_id=session_id,
-                    chat_id=chat_id,
-                    profile=opening_speaker,
-                    dialogue=opening_dialogue,
-                    scene_id=presentation.scene_id,
-                    scene_name=presentation.scene_name,
-                    message_type="game_opening",
-                )
-
             if self.settings.image_enabled and plan.image_enabled:
                 prepared_scene = scene_assets.get(presentation.scene_id)
                 if prepared_scene is not None:
@@ -1033,16 +1069,15 @@ class WorldDeploymentService:
                         },
                     )
 
-            if single_group_mode:
-                self._send_npc_moment(
-                    session_id=session_id,
-                    chat_id=chat_id,
-                    profile=opening_speaker,
-                    dialogue=opening_dialogue,
-                    scene_id=presentation.scene_id,
-                    scene_name=presentation.scene_name,
-                    message_type="game_opening",
-                )
+            self._send_npc_moment(
+                session_id=session_id,
+                chat_id=chat_id,
+                profile=opening_speaker,
+                dialogue=opening_dialogue,
+                scene_id=presentation.scene_id,
+                scene_name=presentation.scene_name,
+                message_type="game_opening",
+            )
 
             role_players: dict[str, Player] = {}
             initial_known_clues = {
@@ -1075,17 +1110,7 @@ class WorldDeploymentService:
                         secret=role.secret,
                         goal=role.goal,
                         starting_scene=plan.acts[0].entry_beat,
-                        opening_options=RuntimeAffordanceService().next_steps(
-                            plan,
-                            initial_runtime,
-                            role.id,
-                        ),
                         private_role=not single_group_mode,
-                        action_context={
-                            "session_id": session_id,
-                            "runtime_version": 0,
-                            "scene_id": presentation.scene_id,
-                        },
                     ),
                 )
 
@@ -1157,6 +1182,17 @@ class WorldDeploymentService:
                     scene_id=presentation.scene_id,
                     scene_name=presentation.scene_name,
                     message_type="story_broadcast",
+                )
+            for role, player in zip(plan.roles, selected_players, strict=True):
+                self._send_opening_choices(
+                    session_id=session_id,
+                    receive_id_type=("chat_id" if single_group_mode else "open_id"),
+                    receive_id=(chat_id if single_group_mode else player.open_id),
+                    plan=plan,
+                    runtime=initial_runtime,
+                    runtime_version=0,
+                    role_id=role.id,
+                    scene_id=presentation.scene_id,
                 )
             self.store.set_session_status(session_id, "running")
             return DeploymentResult(
