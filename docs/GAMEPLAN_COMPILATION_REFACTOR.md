@@ -171,7 +171,7 @@ GamePlan 通过完整校验后，`GamePlanResourceCompiler` 立即执行表现�
 
 资源编译使用独立线程池，默认最多 6 个并行任务，可通过 `RESOURCE_COMPILE_MAX_WORKERS` 在 1～8 之间调整。按完整体验常见的 5 个场景图与 6 个线索图计算，默认可由三轮媒体请求缩短为两轮。Seedream 和 MIMO 只在该阶段并行执行；数据库状态、飞书资源登记、文档权限和消息发送仍保持串行。
 
-动态图片当前使用 Seedream 5.0 Lite 模型 `doubao-seedream-5-0-lite-260128`。模型通过 `ARK_IMAGE_MODEL` 显式配置，不依赖文本模型的 Pro、Mini 或 Lite 设置。
+内置图片适配器默认连接 Seedream，并通过 `ARK_IMAGE_MODEL` 显式配置模型 ID，不依赖文本模型设置。替换图片 Provider 时仍应保持“输入图片描述、输出本地图片文件”的资源编译合同。
 
 当前依赖图：
 

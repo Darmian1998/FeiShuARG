@@ -222,13 +222,13 @@ ping
 
 ### 5.5 Image Provider
 
-Image Provider 是目标架构：接收 Narrative Agent 返回的 `image_brief`，调用图片模型并返回本地文件或可上传图片。
+Image Provider 接收 GamePlan 中的图片描述，调用图片服务并返回本地文件。代码内置火山 Seedream 适配器，也可以替换为遵守相同输出合同的其他实现。
 
 ```dotenv
-ARG_IMAGE_ENABLED=true
+ARK_IMAGE_GENERATION_ENABLED=true
 ```
 
-当前 MVP 尚未接入图片模型，只会上传模板自带的本地场景图。全局开关和每局图片偏好同时开启时才发送；关闭或图片发送失败时，文字流程继续运行，不阻塞状态提交。动态生图需要后续接入独立 Seedream Provider 后才算完成。
+固定模板使用随项目提供的场景素材；自由创建在全局开关和每局图片偏好同时开启时调用 Image Provider。关闭图片或生成失败时，文字流程继续运行，不阻塞状态提交。
 
 ### 5.6 Feishu Adapter 与 SQLite Store
 

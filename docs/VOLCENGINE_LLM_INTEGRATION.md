@@ -1,7 +1,9 @@
-# 火山方舟 LLM 接入与模型选型
+# 内置火山方舟适配器与模型选型
 
-> 状态：已接入并完成最小真实验证
+> 状态：已提供可直接启用的适配器，并完成接口合同验证
 > 更新日期：2026-08-27
+
+本文只记录项目自带的火山方舟实现与验证方法，不构成部署时必须采用的模型清单。其他文本或图片服务可以在 Provider 层接入，但必须继续满足结构化输出、超时、用量记录和降级合同。
 
 ## 1. 接入结论
 
@@ -20,11 +22,9 @@ Discovery timeout: 90 seconds, SDK retries disabled
 
 API Key 只保存在 `.env.local` 的 `LLM_API_KEY` 中，不进入源码、文档、日志、MySQL 或 Agent 上下文。
 
-## 2. 实际可见模型
+## 2. 模型可用性检查
 
-使用当前账号的只读 `/models` 接口共返回 130 个模型，包含豆包 Seed 2.0/2.1、DeepSeek、GLM、Kimi、图片和视频模型。模型出现在列表中只代表 API 能识别该模型，不代表当前账号一定拥有未过期的免费额度。
-
-本项目不批量调用模型探测额度，避免无意义消耗。
+`/models` 只能说明对应账号能够识别哪些模型，不能证明仍有可用额度，也不能替代一次最小请求验证。适配器不会批量调用模型探测额度，避免无意义消耗。部署者应选择自己账号中已经开通、协议兼容且额度策略明确的模型 ID。
 
 ## 3. 推荐选型
 
@@ -113,7 +113,7 @@ ARK_IMAGE_WATERMARK=false
 未来火山发布 Seed 2.2、3.0 或其他系列时，按以下顺序评估：
 
 1. 只选择正式稳定版本，不把 Preview 作为生产默认；
-2. 必须出现在当前账号 `/models` 列表中；
+2. 必须出现在部署账号的 `/models` 列表中；
 3. 在控制台确认免费额度、有效期和超额计费方式；
 4. 必须同时支持 Chat Completions、Responses API、严格 JSON Schema 和小型 Function Calling；
 5. 使用固定的 10 个 GamePlan、秘密隔离和中文叙事样例离线对比；
@@ -277,7 +277,7 @@ total_tokens: 199
 
 ### 6.5 Seedream 动态生图验证
 
-当前账号 `/models` 已确认包含 `doubao-seedream-5-0-260128`，并通过 `/api/v3/images/generations` 完成真实调用。生产 Provider 使用 `response_format=b64_json`、`size=2K`、关闭水印，不依赖 24 小时临时 URL。
+内置 Seedream Provider 已通过 `/api/v3/images/generations` 验证接口合同。它使用 `response_format=b64_json`、`size=2K`、关闭水印，不依赖 24 小时临时 URL。具体模型 ID 应选择部署账号中已开通的兼容版本。
 
 ```text
 开场场景图：3136x1344
