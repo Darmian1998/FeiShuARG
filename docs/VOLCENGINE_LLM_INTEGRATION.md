@@ -1,9 +1,9 @@
-# 内置火山方舟适配器与模型选型
+# 火山方舟接入与模型选择
 
-> 状态：已提供可直接启用的适配器，并完成接口合同验证
+> 状态：代码已经接通，并完成接口调用验证
 > 更新日期：2026-08-27
 
-本文只记录项目自带的火山方舟实现与验证方法，不构成部署时必须采用的模型清单。其他文本或图片服务可以在 Provider 层接入，但必须继续满足结构化输出、超时、用量记录和降级合同。
+本文只说明当前代码怎样调用火山方舟，以及如何验证调用结果，不构成部署时必须采用的模型清单。想换其他文本或图片服务，可以修改 `src/providers/` 下的对应文件；新的实现仍需支持结构化输出、超时处理、用量记录和失败降级。
 
 ## 1. 接入结论
 
@@ -24,7 +24,7 @@ API Key 只保存在 `.env.local` 的 `LLM_API_KEY` 中，不进入源码、文�
 
 ## 2. 模型可用性检查
 
-`/models` 只能说明对应账号能够识别哪些模型，不能证明仍有可用额度，也不能替代一次最小请求验证。适配器不会批量调用模型探测额度，避免无意义消耗。部署者应选择自己账号中已经开通、协议兼容且额度策略明确的模型 ID。
+`/models` 只能说明对应账号能够识别哪些模型，不能证明仍有可用额度，也不能替代一次最小请求验证。程序不会批量调用模型探测额度，避免无意义消耗。部署者应选择自己账号中已经开通、接口兼容且额度策略明确的模型 ID。
 
 ## 3. 推荐选型
 
@@ -277,7 +277,7 @@ total_tokens: 199
 
 ### 6.5 Seedream 动态生图验证
 
-内置 Seedream Provider 已通过 `/api/v3/images/generations` 验证接口合同。它使用 `response_format=b64_json`、`size=2K`、关闭水印，不依赖 24 小时临时 URL。具体模型 ID 应选择部署账号中已开通的兼容版本。
+当前 Seedream 调用代码已经通过 `/api/v3/images/generations` 完成验证。它使用 `response_format=b64_json`、`size=2K`、关闭水印，不依赖 24 小时临时 URL。具体模型 ID 应选择部署账号中已开通的兼容版本。
 
 ```text
 开场场景图：3136x1344
@@ -289,7 +289,7 @@ total_tokens: 199
 
 第一次线索图测试因提示词把敏感类别作为负面示例逐项列出而触发输入审核。生产提示已改为正向的“全年龄、办公环境可展示”，不再重复敏感词；用户创作内容仍由自由创建安全契约在生图前拦截。
 
-运行时 Seedream 提示与项目预生成模板图使用同一视觉合同：`Use case`、`Asset type`、`Primary request`、`Scene/backdrop`、`Subject`、`Style/medium`、`Composition/framing`、`Lighting/mood`、`Color palette`、`Materials/textures`、`Constraints` 和 `Avoid`。共同风格固定为电影级游戏概念艺术、真实环境材质、横向 16:9、明确空间纵深、无可读文字与品牌标记；场景名称、visual_brief、世界设定和线索正文只填入对应字段，不再退化成一段泛化中文描述。
+运行时 Seedream 提示与项目预生成模板图使用同一套视觉规范：`Use case`、`Asset type`、`Primary request`、`Scene/backdrop`、`Subject`、`Style/medium`、`Composition/framing`、`Lighting/mood`、`Color palette`、`Materials/textures`、`Constraints` 和 `Avoid`。共同风格固定为电影级游戏概念艺术、真实环境材质、横向 16:9、明确空间纵深、无可读文字与品牌标记；场景名称、visual_brief、世界设定和线索正文只填入对应字段，不再退化成一段泛化中文描述。
 
 ## 7. 代码位置
 

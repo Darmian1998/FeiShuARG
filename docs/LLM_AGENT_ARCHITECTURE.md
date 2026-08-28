@@ -222,7 +222,7 @@ ping
 
 ### 5.5 Image Provider
 
-Image Provider 接收 GamePlan 中的图片描述，调用图片服务并返回本地文件。代码内置火山 Seedream 适配器，也可以替换为遵守相同输出合同的其他实现。
+图片生成代码接收 GamePlan 中的图片描述，调用图片服务并返回本地文件。当前已经接好火山 Seedream；想换其他服务，可以修改 `src/providers/image_generation.py`，业务流程不需要跟着改。
 
 ```dotenv
 ARK_IMAGE_GENERATION_ENABLED=true

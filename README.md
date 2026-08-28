@@ -74,7 +74,7 @@
 图片和语音都打开
 ```
 
-语音有两层开关：服务端先决定是否提供语音能力，玩家再决定当前这一局是否使用。代码内置了 MiMo 语音适配器，但这不是玩法协议的一部分；替换成其他语音服务时，只需保持“输入角色台词、输出飞书可发送音频”的适配合同。服务端未启用语音时，玩家不能仅靠对话打开它；语音失败也不会影响文字卡、线索或游戏状态。
+语音有两层开关：服务端先决定是否提供语音能力，玩家再决定当前这一局是否使用。代码已经接好了 MiMo；想换成其他语音服务，可以修改 `src/providers/tts.py`，让它把角色台词转换成飞书能发送的音频。服务端未启用语音时，玩家不能仅靠对话打开它；语音失败也不会影响文字卡、线索或游戏状态。
 
 规格确认卡会汇总已经确定的人数、内容量和场景图片设置。场景图片开启后，固定故事使用随项目提供的素材，自由创建则根据本局场景动态生成。
 
@@ -116,22 +116,22 @@
 - 操作系统：Windows、macOS 或 Linux；
 - 数据存储：内置 SQLite 支持，不需要另行安装数据库；长期服务也可以改用 MySQL。
 
-内置语音适配器通过 `imageio-ffmpeg` 处理音频，不要求另行配置系统 FFmpeg。
+当前语音实现通过 `imageio-ffmpeg` 处理音频，不要求另行配置系统 FFmpeg。
 
-### 外部能力与替换边界
+### 需要准备哪些外部服务
 
-- 飞书开放平台应用是产品运行载体，用于机器人、消息、群聊、卡片和云文档；
-- 动态世界理解、自由创建和叙事生成需要文本模型。代码内置火山方舟适配器；如需使用其他模型服务，可以替换文本模型 Provider，而不是照抄下面的模型 ID。
+- 飞书开放平台应用必须准备，机器人、游戏群、卡片和线索文档都通过它创建；
+- 自由创建和动态叙事需要文本模型。当前代码可以直接调用火山方舟；想换成其他模型服务，需要修改 `src/providers/llm.py`。
 
-| 能力 | 是否必需 | 内置适配器 | 关闭后的表现 | 如何替换 |
-|---|---|---|---|---|
-| 飞书消息、群、卡片和文档 | 必需 | 飞书开放平台 | 产品无法运行 | 需要重新实现运行载体，不属于普通 Provider 替换 |
-| 世界理解与剧情生成 | 核心动态能力必需 | 火山方舟文本模型 | 自由创建和动态叙事不可用 | 替换文本模型 Provider，保持结构化输出合同 |
-| 场景图和线索图 | 可选 | 火山方舟 Seedream | 相关内容改用文字或随项目提供的素材 | 替换图片 Provider，输出本地图片文件 |
-| 原作资料核对 | 可选 | 火山方舟 Web Search | 原创世界不受影响；现成作品不会联网补充资料 | 替换资料搜索 Provider，返回摘要与来源 |
-| NPC 语音 | 可选 | 小米 MiMo | NPC 只发送文字 | 替换语音 Provider，输出飞书支持的音频 |
+| 功能 | 是否必须 | 当前代码直接支持 | 不使用时会怎样 |
+|---|---|---|---|
+| 飞书消息、群、卡片和文档 | 必须 | 飞书开放平台 | 游戏无法运行 |
+| 世界理解与剧情生成 | 自由创建必须 | 火山方舟文本模型 | 不能自由创建或动态生成剧情 |
+| 场景图和线索图 | 可选 | 火山方舟 Seedream | 使用文字或随项目提供的图片 |
+| 原作资料核对 | 可选 | 火山方舟 Web Search | 原创世界不受影响；现成作品不会联网查资料 |
+| NPC 语音 | 可选 | 小米 MiMo | NPC 只发送文字 |
 
-“内置适配器”只表示代码已经提供对应实现，不表示二次部署必须购买或使用同一服务。不修改 Provider 时，才需要为启用的适配器准备相应账号、模型权限和 API Key。
+上表只是当前代码已经接好的服务，不要求二次部署照搬。想更换服务时，分别修改 `src/providers/llm.py`、`image_generation.py`、`lore_search.py` 或 `tts.py`，让新实现继续返回现有代码需要的文本、图片、资料摘要或音频即可。
 
 推荐使用 Python 3.12。Windows PowerShell 示例：
 
@@ -144,7 +144,7 @@ Copy-Item .env.example .env.local
 
 ## 环境变量
 
-复制 `.env.example` 为 `.env.local`。下面的变量对应内置适配器：直接使用这些实现时填写相应凭证；替换 Provider 后，可以改用新适配器自己的配置。图片、联网搜索和语音均可关闭。不要把 `.env.local` 提交到仓库。
+复制 `.env.example` 为 `.env.local`。下面的变量对应当前代码已经接好的服务；直接使用时填写相应凭证，换成其他服务后按新的实现调整配置。图片、联网搜索和语音均可关闭。不要把 `.env.local` 提交到仓库。
 
 ```dotenv
 FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx
@@ -172,7 +172,7 @@ MIMO_API_BASE=https://api.xiaomimimo.com/v1
 MIMO_TTS_MODEL=mimo-v2.5-tts
 ```
 
-需要启用某项内置适配器时，再把对应开关设为 `true`，并填写该服务所需的 API Key。例如：
+需要启用图片、搜索或语音时，再把对应开关设为 `true`，并填写所需的 API Key。例如：
 
 ```dotenv
 ARK_IMAGE_GENERATION_ENABLED=true
@@ -202,21 +202,21 @@ python -m src.main
 
 完整的能力对应关系、权限标识与中文名称、事件配置、验证步骤和常见故障见[飞书能力与开放平台配置](./docs/FEISHU_CAPABILITIES.md)。
 
-## 内置模型适配
+## 当前代码默认调用哪些服务
 
-下表记录代码已经实现的默认连接方式，作用是说明接口合同和配置入口，不是部署时必须选择的服务清单。模型 ID 可以换成服务商提供的兼容版本；接入其他服务商时，应在 Provider 层完成转换，不要让业务流程依赖某个模型名称。
+下表只说明直接运行当前代码时会调用什么，不是推荐清单，也不是部署要求。模型 ID 可以换成同一服务商提供的兼容版本；想接入其他服务商，需要修改对应的模型调用代码。
 
-| 用途 | 内置默认值 | 服务来源 | 接口合同 |
+| 用途 | 默认配置 | 服务来源 | 调用方式 |
 |---|---|---|---|
-| 世界理解、GamePlan、原作资料搜索决策 | `doubao-seed-2-1-pro-260628` | 火山引擎·火山方舟 | Responses API；代码通过 OpenAI 兼容客户端接入 |
-| 意图识别、快速路由、闲聊 | `doubao-seed-2-0-mini-260428` | 火山引擎·火山方舟 | OpenAI 兼容 Chat Completions |
-| 场景图与线索图 | `doubao-seedream-5-0-lite-260128` | 火山引擎·火山方舟 | `POST /images/generations` |
-| NPC 角色语音 | `mimo-v2.5-tts` | 小米 MiMo | `POST /v1/chat/completions`，SSE 流式音频 |
-| 飞书消息、群、文档和权限 | 飞书开放平台 | 飞书 | `lark-oapi` / OpenAPI / 长连接事件 |
+| 理解故事设定、生成剧本、判断是否需要查资料 | `doubao-seed-2-1-pro-260628` | 火山引擎·火山方舟 | Responses API；代码通过 OpenAI 兼容客户端接入 |
+| 识别用户意图、快速处理常见请求和闲聊 | `doubao-seed-2-0-mini-260428` | 火山引擎·火山方舟 | OpenAI 兼容 Chat Completions |
+| 生成场景图和线索图 | `doubao-seedream-5-0-lite-260128` | 火山引擎·火山方舟 | `POST /images/generations` |
+| 为角色生成语音 | `mimo-v2.5-tts` | 小米 MiMo | `POST /v1/chat/completions`，SSE 流式音频 |
+| 发送消息、建群、创建文档和管理权限 | 飞书开放平台 | 飞书 | `lark-oapi` / OpenAPI / 长连接事件 |
 
-使用内置火山适配器时，Responses API 是接口形式，`web_search` 是挂载给文本模型使用的工具，不是另一个模型。使用内置 MiMo 适配器时，TTS 通过 `/v1/chat/completions` 返回流式音频；这些细节都封装在 Provider 内，不应扩散到游戏状态与业务规则。
+火山方舟的 `web_search` 是文本模型可以调用的搜索工具，不是另一个模型。MiMo 通过 `/v1/chat/completions` 返回流式音频。这些接口细节由 `src/providers/` 下的代码处理，游戏流程只使用整理后的文本、图片、资料和音频。
 
-内置适配器的官方资料：
+当前接入服务的官方资料：
 
 - [火山方舟 Responses API 与工具调用](https://www.volcengine.com/docs/82379/1958524)
 - [火山方舟图片生成 API](https://api.volcengine.com/api-docs/view?action=ImageGenerations&serviceCode=ark&version=2024-01-01)
@@ -237,7 +237,7 @@ python -m src.main
 
 ### 为什么原作世界会联网搜索？
 
-启用内置火山 Web Search 适配器后，文本模型会先判断本轮是否需要核对公开资料。只有涉及现成作品且已有资料不足时才搜索；相同草稿、相同查询会复用缓存。替换搜索 Provider 时也应保留“按需调用、限制次数、记录来源”的边界。可通过 `web_search.*` 日志调试。
+启用火山 Web Search 后，文本模型会先判断本轮是否需要核对公开资料。只有涉及现成作品且已有资料不足时才搜索；相同草稿、相同查询会复用缓存。换成其他搜索服务时，也应该只在需要时搜索、限制调用次数并保存资料来源。可通过 `web_search.*` 日志调试。
 
 ### 图片或语音服务失败会不会毁掉游戏？
 
@@ -249,7 +249,7 @@ python -m src.main
 - [创建、确认与重置流程](./docs/CREATION_FLOWS_AND_RESET.md)
 - [GamePlan 编译与资源并行](./docs/GAMEPLAN_COMPILATION_REFACTOR.md)
 - [游戏 Runtime 与聊天渠道](./docs/GAME_RUNTIME_AND_CHANNELS.md)
-- [内置 MiMo 语音适配器](./docs/MIMO_TTS_INTEGRATION.md)
+- [MiMo 语音接入](./docs/MIMO_TTS_INTEGRATION.md)
 - [外部作品资料搜索](./docs/EXTERNAL_LORE_SEARCH.md)
 - [SQLite 与 MySQL](./docs/SQLITE_MIGRATION.md)
 
