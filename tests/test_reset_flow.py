@@ -21,6 +21,7 @@ from src.reset_cards import (
 )
 from src.application.reset_turn_orchestrator import ResetTurnOrchestrator
 from src.application.turn_plan import TurnActionKind
+from src.card_styles import prepare_card_for_delivery
 
 
 def card_buttons(node) -> list[dict]:
@@ -251,6 +252,17 @@ class ResetFlowTests(unittest.TestCase):
         self.assertIn("让机器人忘记之前的聊天", selection_text)
         self.assertIn("不会删除飞书消息", selection_text)
         self.assertNotIn("只清空对话", selection_text)
+        delivered_selection = prepare_card_for_delivery(selection)
+        delivered_names = [
+            button["name"] for button in card_buttons(delivered_selection)
+        ]
+        self.assertEqual(len(delivered_names), len(set(delivered_names)))
+        self.assertTrue(
+            all(
+                button["value"]["action"] == RESET_SCOPE_SELECT_ACTION
+                for button in card_buttons(delivered_selection)
+            )
+        )
 
         compound_confirmation = build_reset_confirmation_card(
             current,
@@ -283,11 +295,13 @@ class ResetFlowTests(unittest.TestCase):
             [button["text"]["content"] for button in buttons],
             ["结束并清理", "继续游戏"],
         )
-        self.assertEqual(len(button_row["columns"]), 2)
+        self.assertEqual(len(button_row["columns"]), 4)
+        self.assertEqual(button_row["columns"][0]["weight"], 1)
+        self.assertEqual(button_row["columns"][-1]["weight"], 1)
         self.assertTrue(
             all(
                 column["elements"][0]["width"] == "default"
-                for column in button_row["columns"]
+                for column in button_row["columns"][1:3]
             )
         )
 
@@ -305,11 +319,11 @@ class ResetFlowTests(unittest.TestCase):
         for card in cards:
             with self.subTest(title=card["header"]["title"]["content"]):
                 button_row = card["elements"][-1]
-                self.assertEqual(len(button_row["columns"]), 2)
+                self.assertEqual(len(button_row["columns"]), 4)
                 self.assertTrue(
                     all(
                         column["elements"][0]["width"] == "default"
-                        for column in button_row["columns"]
+                        for column in button_row["columns"][1:3]
                     )
                 )
 

@@ -88,6 +88,24 @@ def _schema_v2_element(node):
     return converted
 
 
+def _deduplicate_button_names(node, counts: dict[str, int] | None = None) -> None:
+    if counts is None:
+        counts = {}
+    if isinstance(node, dict):
+        if node.get("tag") == "button":
+            name = str(node.get("name") or "").strip()
+            if name:
+                count = counts.get(name, 0) + 1
+                counts[name] = count
+                if count > 1:
+                    node["name"] = f"{name}__{count}"
+        for value in node.values():
+            _deduplicate_button_names(value, counts)
+    elif isinstance(node, list):
+        for value in node:
+            _deduplicate_button_names(value, counts)
+
+
 def prepare_card_for_delivery(
     card: dict,
     *,
@@ -106,6 +124,7 @@ def prepare_card_for_delivery(
     # Feishu rejects schema 2.0 interactive cards when update_multi is false,
     # including ordinary button rows that are not wrapped in a form.
     config["update_multi"] = True
+    _deduplicate_button_names(elements)
     converted["schema"] = "2.0"
     converted["config"] = config
     converted["body"] = {"elements": elements}

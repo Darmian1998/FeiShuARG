@@ -111,7 +111,7 @@ def resolve_card_action_name(action: object) -> str:
     """Resolve both form actions and ordinary interactive button actions."""
     explicit_name = str(getattr(action, "name", None) or "").strip()
     if explicit_name:
-        return explicit_name
+        return explicit_name.split("__", 1)[0]
     value = getattr(action, "value", None)
     if isinstance(value, dict):
         value_action = str(value.get("action") or "").strip()
@@ -1617,6 +1617,7 @@ def run() -> None:
                     build_reset_scope_card(
                         context,
                         available_reset_scopes(context),
+                        notice=reset_turn.message,
                     ),
                 )
             except Exception:
@@ -3666,6 +3667,7 @@ def run() -> None:
                         card=build_reset_scope_card(
                             context,
                             available_reset_scopes(context),
+                            notice=reset_turn.message,
                         ),
                         toast_type="warning",
                         toast="当前状态已经变化，请重新选择重置范围。",

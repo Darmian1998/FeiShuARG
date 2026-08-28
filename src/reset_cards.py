@@ -66,7 +66,14 @@ def _context_value(
 
 
 def _build_compact_action_pair(first: dict, second: dict) -> dict:
-    columns: list[dict] = []
+    spacer = {
+        "tag": "column",
+        "width": "weighted",
+        "weight": 1,
+        "vertical_align": "top",
+        "elements": [{"tag": "markdown", "content": "\u200b"}],
+    }
+    columns: list[dict] = [spacer]
     for button in (first, second):
         compact = dict(button)
         compact["width"] = "default"
@@ -78,9 +85,10 @@ def _build_compact_action_pair(first: dict, second: dict) -> dict:
                 "elements": [compact],
             }
         )
+    columns.append(dict(spacer))
     return {
         "tag": "column_set",
-        "flex_mode": "stretch",
+        "flex_mode": "none",
         "horizontal_spacing": "default",
         "columns": columns,
     }
@@ -89,11 +97,16 @@ def _build_compact_action_pair(first: dict, second: dict) -> dict:
 def build_reset_scope_card(
     context: ResetFlowContext,
     scopes: tuple[ResetScope, ...],
+    *,
+    notice: str | None = None,
 ) -> dict:
+    intro = "选择要重置的范围。没有确认前，当前内容和游戏状态都不会改变。"
+    if notice:
+        intro = f"**{notice}**\n\n{intro}"
     elements: list[dict] = [
         {
             "tag": "markdown",
-            "content": "选择要重置的范围。没有确认前，当前内容和游戏状态都不会改变。",
+            "content": intro,
         }
     ]
     for scope in scopes:

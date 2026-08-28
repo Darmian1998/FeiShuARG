@@ -208,6 +208,14 @@ class ExtractTextTests(unittest.TestCase):
         )
         self.assertEqual(resolve_card_action_name(action), "world_start_confirm")
 
+    def test_callback_prefers_stable_value_action_over_unique_wire_name(self) -> None:
+        action = SimpleNamespace(
+            name="reset_scope_select__2",
+            value={"action": "reset_scope_select", "scope": "game"},
+        )
+
+        self.assertEqual(resolve_card_action_name(action), "reset_scope_select")
+
     def test_content_scale_button_routes_when_feishu_omits_name(self) -> None:
         card = build_content_scale_card(
             draft_id="d1",

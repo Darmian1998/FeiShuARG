@@ -129,4 +129,6 @@ class ResetTurnOrchestrator:
             return "当前整局重开只支持单人游戏。多人游戏需要重新确认参与成员。"
         if requested_scope == ResetScope.GAME and context.has_session:
             return "只有本局发起人或系统管理员可以重置整个游戏。"
+        if requested_scope == ResetScope.GAME:
+            return "你当前没有正在进行、可以结束并清理的游戏。"
         return "这个重置范围不适用于当前阶段。"
