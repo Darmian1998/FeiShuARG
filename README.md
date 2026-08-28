@@ -118,20 +118,92 @@
 
 当前语音实现通过 `imageio-ffmpeg` 处理音频，不要求另行配置系统 FFmpeg。
 
-### 需要准备哪些外部服务
+### 核心服务
 
-- 飞书开放平台应用必须准备，机器人、游戏群、卡片和线索文档都通过它创建；
-- 自由创建和动态叙事需要文本模型。当前代码可以直接调用火山方舟；想换成其他模型服务，需要修改 `src/providers/llm.py`。
+#### 飞书开放平台
 
-| 功能 | 是否必须 | 当前代码直接支持 | 不使用时会怎样 |
-|---|---|---|---|
-| 飞书消息、群、卡片和文档 | 必须 | 飞书开放平台 | 游戏无法运行 |
-| 世界理解与剧情生成 | 自由创建必须 | 火山方舟文本模型 | 不能自由创建或动态生成剧情 |
-| 场景图和线索图 | 可选 | 火山方舟 Seedream | 使用文字或随项目提供的图片 |
-| 原作资料核对 | 可选 | 火山方舟 Web Search | 原创世界不受影响；现成作品不会联网查资料 |
-| NPC 语音 | 可选 | 小米 MiMo | NPC 只发送文字 |
+飞书是游戏实际运行的地方，必须准备。机器人私聊、游戏群、行动卡片、线索文档和文档权限都由飞书开放平台提供。
 
-上表只是当前代码已经接好的服务，不要求二次部署照搬。想更换服务时，分别修改 `src/providers/llm.py`、`image_generation.py`、`lore_search.py` 或 `tts.py`，让新实现继续返回现有代码需要的文本、图片、资料摘要或音频即可。
+需要准备：
+
+- 一个企业自建应用，并启用机器人；
+- 应用的 `App ID` 和 `App Secret`；
+- 项目需要的租户权限；
+- “接收消息”和“卡片回传交互”两个长连接事件。
+
+对应配置：
+
+```dotenv
+FEISHU_APP_ID=cli_xxxxxxxxxxxxxxxx
+FEISHU_APP_SECRET=replace_me
+```
+
+缺少飞书应用时，程序无法接收玩家消息，也不能创建游戏群、卡片和文档。具体权限和发布步骤见[飞书能力与开放平台配置](./docs/FEISHU_CAPABILITIES.md)。
+
+#### 文本模型
+
+自由创建、故事整理、剧本生成和动态角色回复需要文本模型。当前代码已经用火山方舟完成联调，直接使用时需要：
+
+- 一个火山方舟 API Key；
+- 一个用于故事理解和剧本生成的模型；
+- 一个用于意图识别和快速回复的模型。两个用途也可以配置成同一个兼容模型。
+
+对应配置：
+
+```dotenv
+LLM_ENABLED=true
+LLM_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+LLM_API_KEY=replace_me
+LLM_MODEL=doubao-seed-2-1-pro-260628
+LLM_INTENT_MODEL=doubao-seed-2-0-mini-260428
+```
+
+设置 `LLM_ENABLED=false` 后，程序仍能启动，但自由创建和需要模型生成的内容不可用。想换成其他模型服务，需要修改 `src/providers/llm.py`。
+
+### 可选功能
+
+#### 场景图和线索图
+
+当前代码通过火山方舟 Seedream 生成自由世界的场景图和线索图。它与火山文本模型共用 `LLM_API_KEY`，但仍需要在方舟账号中开通对应的图片模型。
+
+```dotenv
+ARK_IMAGE_GENERATION_ENABLED=true
+ARK_IMAGE_MODEL=doubao-seedream-5-0-lite-260128
+```
+
+关闭后，固定故事继续使用随项目提供的图片；自由创建不再生成动态图片，只保留文字内容，不影响剧情状态。想换图片服务，可以修改 `src/providers/image_generation.py`。
+
+#### 现成作品资料搜索
+
+这项功能只在用户引用小说、动漫、影视或游戏等现成作品，并且当前资料不足时使用。当前代码通过火山方舟 Web Search 查询公开资料，与火山文本模型共用 `LLM_API_KEY`，但需要单独开通联网搜索能力。
+
+```dotenv
+ARK_WEB_SEARCH_ENABLED=true
+ARK_WEB_SEARCH_REQUIRED_FOR_EXISTING_WORKS=true
+ARK_WEB_SEARCH_MAX_TOOL_CALLS=2
+```
+
+关闭后，原创世界不受影响；涉及现成作品时，系统不会联网补充设定。想换搜索服务，可以修改 `src/providers/lore_search.py`。
+
+#### NPC 语音
+
+当前代码通过小米 MiMo 把角色台词合成为语音。MiMo 使用独立的 API Key，不与火山方舟共用。
+
+```dotenv
+MIMO_TTS_ENABLED=true
+MIMO_API_KEY=replace_me
+MIMO_API_BASE=https://api.xiaomimimo.com/v1
+MIMO_TTS_MODEL=mimo-v2.5-tts
+```
+
+关闭后，NPC 只发送文字。服务端开启语音后，玩家仍可以在每局开始前选择是否使用。想换语音服务，可以修改 `src/providers/tts.py`。
+
+### 最少需要准备什么
+
+- 只启动机器人并使用基础飞书功能：一个飞书开放平台应用；
+- 使用自由创建和动态剧情：再准备一个可用的文本模型服务；
+- 使用 Seedream 或火山 Web Search：继续使用同一个火山方舟账号，开通对应能力即可；
+- 使用 NPC 语音：另外准备一个 MiMo API Key。
 
 推荐使用 Python 3.12。Windows PowerShell 示例：
 
