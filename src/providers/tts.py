@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from typing import Protocol
 from uuid import uuid4
 import wave
 
@@ -26,8 +27,18 @@ class AudioClip:
         self.path.unlink(missing_ok=True)
 
 
-class MimoTTSProvider:
+class TTSProvider(Protocol):
+    def synthesize(self, profile: NpcProfile, dialogue: str) -> AudioClip: ...
+
+
+class MiMoTTSProvider:
     sample_rate = 24000
+    voice_ids = {
+        "female_bright": "冰糖",
+        "female_calm": "茉莉",
+        "male_warm": "苏打",
+        "male_deep": "白桦",
+    }
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -72,10 +83,10 @@ class MimoTTSProvider:
         return b"".join(pcm_parts)
 
     def synthesize(self, profile: NpcProfile, dialogue: str) -> AudioClip:
-        if not self.settings.mimo_tts_enabled:
-            raise RuntimeError("MiMo TTS 当前未开启")
+        if not self.settings.tts_enabled:
+            raise RuntimeError("TTS 当前未开启")
         payload = {
-            "model": self.settings.mimo_tts_model,
+            "model": self.settings.tts_model,
             "stream": True,
             "enable_thinking": False,
             "messages": [
@@ -84,15 +95,18 @@ class MimoTTSProvider:
                     "content": self.build_synthesis_text(profile, dialogue),
                 }
             ],
-            "audio": {"format": "pcm16", "voice": profile.voice.voice_id},
+            "audio": {
+                "format": "pcm16",
+                "voice": self.voice_ids[profile.voice.voice_key],
+            },
         }
         chunks: list[bytes] = []
         with httpx.Client(timeout=90) as client:
             with client.stream(
                 "POST",
-                f"{self.settings.mimo_api_base}/chat/completions",
+                f"{self.settings.tts_api_base}/chat/completions",
                 headers={
-                    "Authorization": f"Bearer {self.settings.mimo_api_key}",
+                    "Authorization": f"Bearer {self.settings.tts_api_key}",
                     "Content-Type": "application/json",
                 },
                 json=payload,
@@ -134,7 +148,7 @@ class MimoTTSProvider:
                     "-i",
                     str(pcm_path),
                     "-filter:a",
-                    f"atempo={self.settings.mimo_tts_speed}",
+                    f"atempo={self.settings.tts_speed}",
                     "-c:a",
                     "libopus",
                     "-b:a",
@@ -156,8 +170,17 @@ class MimoTTSProvider:
                 len(pcm)
                 / 2
                 / self.sample_rate
-                / self.settings.mimo_tts_speed
+                / self.settings.tts_speed
                 * 1000
             ),
         )
         return AudioClip(path=opus_path, duration_ms=duration_ms)
+
+
+def create_tts_provider(settings: Settings) -> TTSProvider | None:
+    if not settings.tts_enabled:
+        return None
+    provider_name = getattr(settings, "tts_provider", "mimo")
+    if provider_name == "mimo":
+        return MiMoTTSProvider(settings)
+    raise RuntimeError(f"不支持的 TTS_PROVIDER：{provider_name}")

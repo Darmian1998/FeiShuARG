@@ -56,13 +56,13 @@ class FakeProvider:
 
 
 class VoiceDeliveryTests(unittest.TestCase):
-    def test_game_level_voice_switch_blocks_mimo_and_audio_delivery(self) -> None:
+    def test_game_level_voice_switch_blocks_tts_and_audio_delivery(self) -> None:
         store = FakeStore()
         store.game_plans["s1"] = {"voice_enabled": False}
         gateway = Mock()
         provider = Mock()
         service = VoiceDeliveryService(
-            SimpleNamespace(mimo_tts_enabled=True, mimo_tts_speed=1.25),
+            SimpleNamespace(tts_enabled=True, tts_speed=1.25),
             store,
             gateway,
             provider=provider,
@@ -87,7 +87,7 @@ class VoiceDeliveryTests(unittest.TestCase):
         path = Path(handle.name)
         store = FakeStore()
         gateway = FakeGateway()
-        settings = SimpleNamespace(mimo_tts_enabled=True, mimo_tts_speed=1.25)
+        settings = SimpleNamespace(tts_enabled=True, tts_speed=1.25)
         service = VoiceDeliveryService(
             settings,
             store,
@@ -117,7 +117,7 @@ class VoiceDeliveryTests(unittest.TestCase):
         store = FakeStore()
         gateway = FakeGateway()
         service = VoiceDeliveryService(
-            SimpleNamespace(mimo_tts_enabled=True, mimo_tts_speed=1.25),
+            SimpleNamespace(tts_enabled=True, tts_speed=1.25),
             store,
             gateway,
             provider=FakeProvider(path),
@@ -138,11 +138,11 @@ class VoiceDeliveryTests(unittest.TestCase):
         self.assertEqual(result, "audio_message_id")
         self.assertEqual(gateway.replied, ("followup_card", "file_key"))
 
-    def test_precompiled_audio_is_reused_without_calling_mimo(self) -> None:
+    def test_precompiled_audio_is_reused_without_new_tts_generation(self) -> None:
         settings = SimpleNamespace(
-            mimo_tts_enabled=True,
-            mimo_tts_speed=1.25,
-            mimo_tts_model="mimo-v2.5-tts",
+            tts_enabled=True,
+            tts_speed=1.25,
+            tts_model="mimo-v2.5-tts",
         )
         profile = NPC_PROFILES["summit_signal"]
         dialogue = "不要切断线路。"

@@ -50,7 +50,7 @@ class ResourceCompilerTests(unittest.TestCase):
         settings = SimpleNamespace(
             image_enabled=True,
             ark_image_generation_enabled=False,
-            mimo_tts_enabled=False,
+            tts_enabled=False,
             resource_compile_max_workers=4,
         )
         compiler = GamePlanResourceCompiler(

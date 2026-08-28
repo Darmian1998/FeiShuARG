@@ -88,7 +88,7 @@ class DeploymentDocumentTests(unittest.TestCase):
             )
         )
         service = WorldDeploymentService(
-            SimpleNamespace(image_enabled=False, mimo_tts_enabled=False),
+            SimpleNamespace(image_enabled=False, tts_enabled=False),
             Mock(),
             gateway=Mock(),
         )
@@ -209,7 +209,7 @@ class DeploymentDocumentTests(unittest.TestCase):
         gateway.create_document.return_value = "doc_1"
         gateway.get_document_url.return_value = "https://example/doc_1"
         gateway.send_document_clue_card.return_value = "clue_message_1"
-        settings = SimpleNamespace(image_enabled=True, mimo_tts_enabled=False)
+        settings = SimpleNamespace(image_enabled=True, tts_enabled=False)
         failed_provider = Mock()
         failed_provider.generate.side_effect = RuntimeError("temporary failure")
         service = WorldDeploymentService(
@@ -372,7 +372,7 @@ class DeploymentDocumentTests(unittest.TestCase):
         gateway.create_document.return_value = "doc_1"
         gateway.get_document_url.return_value = "https://example/doc_1"
         gateway.send_document_clue_card.return_value = "clue_message_1"
-        settings = SimpleNamespace(image_enabled=True, mimo_tts_enabled=False)
+        settings = SimpleNamespace(image_enabled=True, tts_enabled=False)
         service = WorldDeploymentService(
             settings,
             store,

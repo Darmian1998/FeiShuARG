@@ -22,7 +22,7 @@ from ..providers.image_generation import (
     ImageGenerationProvider,
     VolcengineImageGenerationProvider,
 )
-from ..providers.tts import MimoTTSProvider
+from ..providers.tts import TTSProvider
 from ..store import Player, Store
 from ..world_schema import GamePlan
 from .voice_delivery import VoiceDeliveryService
@@ -250,7 +250,7 @@ class WorldDeploymentService:
         settings: Settings,
         store: Store,
         gateway: FeishuGateway | None = None,
-        tts_provider: MimoTTSProvider | None = None,
+        tts_provider: TTSProvider | None = None,
         image_provider: ImageGenerationProvider | None = None,
     ) -> None:
         self.settings = settings
@@ -831,7 +831,8 @@ class WorldDeploymentService:
                     {
                         "cache_key": cache_key,
                         "speaker_id": spec.profile.id,
-                        "voice_id": spec.profile.voice.voice_id,
+                        "voice_key": spec.profile.voice.voice_key,
+                        "tts_provider": getattr(self.settings, "tts_provider", "custom"),
                         "duration_ms": clip.duration_ms,
                         "source": "precompiled",
                     },

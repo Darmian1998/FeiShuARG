@@ -2000,7 +2000,7 @@ class CreationTests(unittest.TestCase):
     def test_natural_config_sentence_is_understood(self) -> None:
         settings = SimpleNamespace(
             **SETTINGS.__dict__,
-            mimo_tts_enabled=True,
+            tts_enabled=True,
         )
         service = WorldCreationService(settings, FakeStore(), FakeAgent([]))
         patch, errors = service._parse_config_form(
@@ -2017,10 +2017,10 @@ class CreationTests(unittest.TestCase):
         self.assertFalse(patch["image_enabled"])
         self.assertFalse(patch["voice_enabled"])
 
-    def test_preview_can_enable_mimo_voice_with_natural_language(self) -> None:
+    def test_preview_can_enable_tts_voice_with_natural_language(self) -> None:
         settings = SimpleNamespace(
             **SETTINGS.__dict__,
-            mimo_tts_enabled=True,
+            tts_enabled=True,
         )
         service = WorldCreationService(settings, FakeStore(), FakeAgent([]))
 

@@ -908,7 +908,7 @@ def build_content_scale_card(
                 f"- 游玩方式：{mode}\n"
                 f"- 会避开：{'、'.join(forbidden_topics or []) or '无'}\n"
                 f"- 场景图片：{'开启（按本局设定动态生成）' if image_enabled else '关闭'}\n"
-                f"- 角色语音：{'开启（MiMo）' if voice_enabled else '关闭'}\n\n"
+                f"- 角色语音：{'开启' if voice_enabled else '关闭'}\n\n"
                 "**📚 本局节奏**\n\n"
                 "第一次玩可以选完整；想快一点选轻量，想多探索一些就选丰富。"
             ),

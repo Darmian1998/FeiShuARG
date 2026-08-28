@@ -471,7 +471,7 @@ class WorldCreationService:
         ):
             brief.pop(field, None)
         brief["voice_enabled"] = bool(
-            getattr(self.settings, "mimo_tts_enabled", False)
+            getattr(self.settings, "tts_enabled", False)
         )
         if preferred_content_scale in CONTENT_SCALE_DURATION:
             brief["content_scale"] = preferred_content_scale
@@ -569,7 +569,7 @@ class WorldCreationService:
             ),
             "image_enabled": True,
             "voice_enabled": bool(
-                getattr(self.settings, "mimo_tts_enabled", False)
+                getattr(self.settings, "tts_enabled", False)
             ),
             "_canonical_text": description.strip(),
             "_input_revision": 1,
@@ -822,7 +822,7 @@ class WorldCreationService:
         brief.setdefault("image_enabled", True)
         brief.setdefault(
             "voice_enabled",
-            bool(getattr(self.settings, "mimo_tts_enabled", False)),
+            bool(getattr(self.settings, "tts_enabled", False)),
         )
         brief["_stage"] = "preview"
         self._save_ready(
@@ -907,7 +907,7 @@ class WorldCreationService:
                 "reality_mode": "realistic",
                 "image_enabled": True,
                 "voice_enabled": bool(
-                    getattr(self.settings, "mimo_tts_enabled", False)
+                    getattr(self.settings, "tts_enabled", False)
                 ),
             }
             recent_conversation: list[dict[str, str]] = []
@@ -1097,7 +1097,7 @@ class WorldCreationService:
                     brief.setdefault("image_enabled", True)
                     brief.setdefault(
                         "voice_enabled",
-                        bool(getattr(self.settings, "mimo_tts_enabled", False)),
+                        bool(getattr(self.settings, "tts_enabled", False)),
                     )
                     brief["_stage"] = "preview"
                     self._save_ready(draft, message, brief)
@@ -1885,7 +1885,7 @@ class WorldCreationService:
         if voice_preference is not None:
             brief["voice_enabled"] = bool(
                 voice_preference
-                and getattr(self.settings, "mimo_tts_enabled", False)
+                and getattr(self.settings, "tts_enabled", False)
             )
         brief.setdefault("reality_mode", "realistic")
         missing = self._missing_creative(brief)
@@ -2479,10 +2479,10 @@ class WorldCreationService:
         if voice_preference is None:
             patch["voice_enabled"] = bool(brief.get("voice_enabled", False))
         elif voice_preference and not getattr(
-            self.settings, "mimo_tts_enabled", False
+            self.settings, "tts_enabled", False
         ):
             patch["voice_enabled"] = False
-            errors.append("当前部署没有配置 MiMo 语音，暂时只能使用文字")
+            errors.append("服务端没有启用语音功能，当前只能使用文字")
         else:
             patch["voice_enabled"] = voice_preference
         return patch, errors
@@ -2573,7 +2573,7 @@ class WorldCreationService:
         if voice_preference is not None:
             patch["voice_enabled"] = bool(
                 voice_preference
-                and getattr(self.settings, "mimo_tts_enabled", False)
+                and getattr(self.settings, "tts_enabled", False)
             )
 
         forbidden_match = re.search(
@@ -2611,8 +2611,6 @@ class WorldCreationService:
                 "关闭配音",
                 "只要文字",
                 "不用念出来",
-                "关闭mimo",
-                "mimo关",
             )
         ) or normalized in {"关", "关闭", "否", "false"}:
             return False
@@ -2626,9 +2624,6 @@ class WorldCreationService:
                 "需要配音",
                 "开启配音",
                 "打开配音",
-                "使用mimo",
-                "开启mimo",
-                "mimo开",
             )
         ) or normalized in {"开", "开启", "是", "true"}:
             return True
@@ -2725,7 +2720,7 @@ class WorldCreationService:
 
     @staticmethod
     def _voice_display(brief: dict) -> str:
-        return "开启（MiMo 角色语音）" if brief.get("voice_enabled", False) else "关闭"
+        return "开启（角色语音）" if brief.get("voice_enabled", False) else "关闭"
 
     @staticmethod
     def _scale_display(brief: dict) -> tuple[str, str]:

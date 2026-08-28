@@ -13,7 +13,7 @@ from ..providers.image_generation import (
     ImageGenerationProvider,
     VolcengineImageGenerationProvider,
 )
-from ..providers.tts import AudioClip, MimoTTSProvider
+from ..providers.tts import AudioClip, TTSProvider, create_tts_provider
 from ..store import Store
 from ..world_schema import GamePlan
 from .voice_delivery import voice_asset_cache_key
@@ -63,7 +63,7 @@ class GamePlanResourceCompiler:
         store: Store,
         *,
         image_provider: ImageGenerationProvider | None = None,
-        tts_provider: MimoTTSProvider | None = None,
+        tts_provider: TTSProvider | None = None,
     ) -> None:
         self.settings = settings
         self.store = store
@@ -74,8 +74,8 @@ class GamePlanResourceCompiler:
         ):
             self.image_provider = VolcengineImageGenerationProvider(settings)
         self.tts_provider = tts_provider
-        if self.tts_provider is None and getattr(settings, "mimo_tts_enabled", False):
-            self.tts_provider = MimoTTSProvider(settings)
+        if self.tts_provider is None and getattr(settings, "tts_enabled", False):
+            self.tts_provider = create_tts_provider(settings)
 
     def compile(
         self,
@@ -213,7 +213,7 @@ class GamePlanResourceCompiler:
 
     def _speech_specs(self, plan: GamePlan) -> list[SpeechAssetSpec]:
         if (
-            not getattr(self.settings, "mimo_tts_enabled", False)
+            not getattr(self.settings, "tts_enabled", False)
             or not plan.voice_enabled
         ):
             return []

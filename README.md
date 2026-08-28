@@ -130,12 +130,15 @@
 
 #### 文本模型
 
-自由创建、故事整理、剧本生成和动态角色回复需要文本模型。当前代码把文本模型调用接在火山方舟上，因此不修改现有接入代码时，需要在火山方舟准备：
+自由创建、故事整理、剧本生成和动态角色回复需要文本模型。当前代码把文本模型调用接在火山方舟上，因此不修改现有接入代码时，需要一个已经开通模型调用能力的方舟账号和一个 API Key。
 
-- 一个已经开通模型调用能力的火山方舟账号；
-- 一个火山方舟 API Key；
-- 一个方舟中可调用的模型，用于故事理解和剧本生成；
-- 一个方舟中可调用的模型，用于意图识别和快速回复。两个用途也可以指向同一个兼容模型。
+代码把不同任务拆成三个配置项：
+
+- `LLM_MODEL` 处理故事设定整理、剧本生成、叙事等内容较长的任务；
+- `LLM_INTENT_MODEL` 处理意图识别、动作解析和模板选择，只返回很短的分类结果；
+- `LLM_SOCIAL_MODEL` 处理闲聊和简短回复。
+
+拆开配置是为了让长内容生成和低延迟短任务可以分别选模型，不是要求准备三个不同账号或三个不同模型。三个配置共用同一个 `LLM_API_KEY`；当前联调时，主模型使用豆包 Pro，意图和闲聊使用同一个豆包 Mini。如果选用的模型同时适合三类任务，也可以把三个配置都填成同一个方舟模型 ID。
 
 对应配置：
 
@@ -145,9 +148,10 @@ LLM_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
 LLM_API_KEY=replace_me
 LLM_MODEL=doubao-seed-2-1-pro-260628
 LLM_INTENT_MODEL=doubao-seed-2-0-mini-260428
+LLM_SOCIAL_MODEL=doubao-seed-2-0-mini-260428
 ```
 
-`LLM_MODEL` 和 `LLM_INTENT_MODEL` 填写的都是火山方舟中可用的模型 ID。设置 `LLM_ENABLED=false` 后，程序仍能启动，但自由创建和需要模型生成的内容不可用。想换成其他模型平台，需要修改 `src/providers/llm.py`。
+`LLM_MODEL`、`LLM_INTENT_MODEL` 和 `LLM_SOCIAL_MODEL` 填写的都是火山方舟中可用的模型 ID。设置 `LLM_ENABLED=false` 后，程序仍能启动，但自由创建和需要模型生成的内容不可用。想换成其他模型平台，需要修改 `src/providers/llm.py`。
 
 ### 可选功能
 
@@ -176,13 +180,15 @@ ARK_WEB_SEARCH_MAX_TOOL_CALLS=2
 
 #### NPC 语音
 
-当前代码通过小米 MiMo 把角色台词合成为语音。MiMo 使用独立的 API Key，不与火山方舟共用。
+TTS 是角色语音的统一入口，MiMo 只是当前已经接通的语音渠道。`TTS_PROVIDER=mimo` 表示选择 MiMo，其他配置项使用通用的 `TTS_` 前缀。MiMo 使用独立的 API Key，不与火山方舟共用。
 
 ```dotenv
-MIMO_TTS_ENABLED=true
-MIMO_API_KEY=replace_me
-MIMO_API_BASE=https://api.xiaomimimo.com/v1
-MIMO_TTS_MODEL=mimo-v2.5-tts
+TTS_PROVIDER=mimo
+TTS_ENABLED=true
+TTS_API_KEY=replace_me
+TTS_API_BASE=https://api.xiaomimimo.com/v1
+TTS_MODEL=mimo-v2.5-tts
+TTS_SPEED=1.25
 ```
 
 关闭后，NPC 只发送文字。服务端开启语音后，玩家仍可以在每局开始前选择是否使用。想换语音服务，可以修改 `src/providers/tts.py`。
@@ -192,7 +198,7 @@ MIMO_TTS_MODEL=mimo-v2.5-tts
 - 只启动机器人并使用基础飞书功能：一个飞书开放平台应用；
 - 使用自由创建和动态剧情：再准备一个可用的文本模型服务；
 - 使用 Seedream 或火山 Web Search：继续使用同一个火山方舟账号，开通对应能力即可；
-- 使用 NPC 语音：另外准备一个 MiMo API Key。
+- 使用 NPC 语音：再准备一个 TTS 服务；选择当前已经接好的 MiMo 渠道时，需要 MiMo API Key。
 
 ### 安装依赖
 
@@ -221,18 +227,22 @@ LLM_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
 LLM_API_KEY=replace_me
 LLM_MODEL=doubao-seed-2-1-pro-260628
 LLM_INTENT_MODEL=doubao-seed-2-0-mini-260428
+LLM_SOCIAL_MODEL=doubao-seed-2-0-mini-260428
 
 ARK_IMAGE_GENERATION_ENABLED=false
 ARK_IMAGE_MODEL=doubao-seedream-5-0-lite-260128
 
 ARK_WEB_SEARCH_ENABLED=false
 ARK_WEB_SEARCH_REQUIRED_FOR_EXISTING_WORKS=true
+ARK_WEB_SEARCH_MODEL=doubao-seed-2-1-pro-260628
 ARK_WEB_SEARCH_MAX_TOOL_CALLS=2
 
-MIMO_TTS_ENABLED=false
-MIMO_API_KEY=replace_me
-MIMO_API_BASE=https://api.xiaomimimo.com/v1
-MIMO_TTS_MODEL=mimo-v2.5-tts
+TTS_PROVIDER=mimo
+TTS_ENABLED=false
+TTS_API_KEY=replace_me
+TTS_API_BASE=https://api.xiaomimimo.com/v1
+TTS_MODEL=mimo-v2.5-tts
+TTS_SPEED=1.25
 ```
 
 需要启用图片、搜索或语音时，再把对应开关设为 `true`，并填写所需的 API Key。例如：
@@ -240,8 +250,8 @@ MIMO_TTS_MODEL=mimo-v2.5-tts
 ```dotenv
 ARK_IMAGE_GENERATION_ENABLED=true
 ARK_WEB_SEARCH_ENABLED=true
-MIMO_TTS_ENABLED=true
-MIMO_API_KEY=replace_me
+TTS_ENABLED=true
+TTS_API_KEY=replace_me
 ```
 
 ### 启动
@@ -266,8 +276,10 @@ python -m src.main
 
 | 用途 | 已验证配置 | 服务来源 | 调用方式 |
 |---|---|---|---|
-| 理解故事设定、生成剧本、判断是否需要查资料 | `doubao-seed-2-1-pro-260628` | 火山引擎·火山方舟 | Responses API；代码通过 OpenAI 兼容客户端接入 |
-| 识别用户意图、快速处理常见请求和闲聊 | `doubao-seed-2-0-mini-260428` | 火山引擎·火山方舟 | OpenAI 兼容 Chat Completions |
+| 整理故事设定、生成剧本和叙事 | `LLM_MODEL=doubao-seed-2-1-pro-260628` | 火山引擎·火山方舟 | Responses API；代码通过 OpenAI 兼容客户端接入 |
+| 识别意图、解析动作和选择模板 | `LLM_INTENT_MODEL=doubao-seed-2-0-mini-260428` | 火山引擎·火山方舟 | OpenAI 兼容 Chat Completions |
+| 生成闲聊和简短回复 | `LLM_SOCIAL_MODEL=doubao-seed-2-0-mini-260428` | 火山引擎·火山方舟 | OpenAI 兼容 Chat Completions |
+| 执行现成作品资料搜索 | `ARK_WEB_SEARCH_MODEL=doubao-seed-2-1-pro-260628` | 火山引擎·火山方舟 | Responses API + `web_search` |
 | 生成场景图和线索图 | `doubao-seedream-5-0-lite-260128` | 火山引擎·火山方舟 | `POST /images/generations` |
 | 为角色生成语音 | `mimo-v2.5-tts` | 小米 MiMo | `POST /v1/chat/completions`，SSE 流式音频 |
 | 发送消息、建群、创建文档和管理权限 | 飞书开放平台 | 飞书 | `lark-oapi` / OpenAPI / 长连接事件 |
@@ -280,6 +292,23 @@ python -m src.main
 - [火山方舟图片生成 API](https://api.volcengine.com/api-docs/view?action=ImageGenerations&serviceCode=ark&version=2024-01-01)
 - [Seedream 4.0–5.0 提示词指南](https://www.volcengine.com/docs/82379/1829186)
 - [小米 MiMo 语音合成 v2.5](https://platform.xiaomimimo.com/docs/zh-CN/usage-guide/speech-synthesis-v2.5)
+
+### 主要技术和版本
+
+| 分类 | 技术 | 已验证版本 | 用途 |
+|---|---|---|---|
+| Python | Python | 最低 3.11；CI 覆盖 3.11、3.12 | 运行服务和测试 |
+| 飞书 | `lark-oapi` | 1.7.3 | 飞书 OpenAPI 与长连接事件 |
+| 模型调用 | LangChain | 1.3.15 | 组织模型消息和调用流程 |
+| 模型调用 | `langchain-openai` | 1.5.2 | 连接 OpenAI 兼容接口 |
+| 模型调用 | OpenAI Python SDK | 3.3.0 | `langchain-openai` 使用的底层客户端 |
+| 数据校验 | Pydantic | 2.13.4 | 校验 WorldBrief、GamePlan 和模型输出 |
+| HTTP | HTTPX | 0.28.1 | 调用图片、搜索和 TTS 服务 |
+| 数据库 | PyMySQL | 1.2.0 | 可选的 MySQL 连接 |
+| 数据库 | SQLite | 随 Python 提供 | 默认本地数据存储 |
+| 音频 | `imageio-ffmpeg` | 0.6.0 | 获取 FFmpeg 并把语音转成 Opus |
+
+依赖版本以 `requirements.txt` 为准。Windows 上通过 `imageio-ffmpeg 0.6.0` 验证的 FFmpeg 为 7.1；其他操作系统由对应安装包提供可执行文件。
 
 ### 数据存储
 
@@ -309,7 +338,7 @@ python -m src.main
 - [创建、确认与重置流程](./docs/CREATION_FLOWS_AND_RESET.md)
 - [GamePlan 编译与资源并行](./docs/GAMEPLAN_COMPILATION_REFACTOR.md)
 - [游戏 Runtime 与聊天渠道](./docs/GAME_RUNTIME_AND_CHANNELS.md)
-- [MiMo 语音接入](./docs/MIMO_TTS_INTEGRATION.md)
+- [MiMo TTS 渠道接入](./docs/MIMO_TTS_INTEGRATION.md)
 - [外部作品资料搜索](./docs/EXTERNAL_LORE_SEARCH.md)
 - [SQLite 与 MySQL](./docs/SQLITE_MIGRATION.md)
 

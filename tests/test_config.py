@@ -46,9 +46,11 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(settings.world_input_token_soft_budget, 6000)
         self.assertEqual(settings.world_input_model_context_tokens, 256000)
         self.assertEqual(settings.world_input_context_reserve_tokens, 32000)
-        self.assertFalse(settings.mimo_tts_enabled)
-        self.assertEqual(settings.mimo_tts_model, "mimo-v2.5-tts")
-        self.assertEqual(settings.mimo_tts_speed, 1.25)
+        self.assertEqual(settings.tts_provider, "mimo")
+        self.assertFalse(settings.tts_enabled)
+        self.assertEqual(settings.tts_api_base, "https://api.xiaomimimo.com/v1")
+        self.assertEqual(settings.tts_model, "mimo-v2.5-tts")
+        self.assertEqual(settings.tts_speed, 1.25)
         self.assertFalse(settings.ark_web_search_enabled)
         self.assertFalse(settings.ark_web_search_required_for_existing_works)
         self.assertEqual(settings.ark_web_search_max_sources, 3)
@@ -85,6 +87,38 @@ class SettingsTests(unittest.TestCase):
             settings.ark_image_model,
             "doubao-seedream-5-0-lite-260128",
         )
+
+    def test_loads_generic_tts_configuration_for_mimo_channel(self) -> None:
+        values = {
+            "FEISHU_APP_ID": "cli_test",
+            "FEISHU_APP_SECRET": "secret_test",
+            "TTS_PROVIDER": "mimo",
+            "TTS_ENABLED": "true",
+            "TTS_API_KEY": "tts-key",
+            "TTS_API_BASE": "https://api.xiaomimimo.com/v1",
+            "TTS_MODEL": "mimo-v2.5-tts",
+            "TTS_SPEED": "1.1",
+        }
+        with patch.dict(os.environ, values, clear=True):
+            settings = Settings.load(Path("does-not-exist"))
+
+        self.assertEqual(settings.tts_provider, "mimo")
+        self.assertTrue(settings.tts_enabled)
+        self.assertEqual(settings.tts_api_key, "tts-key")
+        self.assertEqual(settings.tts_model, "mimo-v2.5-tts")
+        self.assertEqual(settings.tts_speed, 1.1)
+
+    def test_rejects_unknown_enabled_tts_provider(self) -> None:
+        values = {
+            "FEISHU_APP_ID": "cli_test",
+            "FEISHU_APP_SECRET": "secret_test",
+            "TTS_PROVIDER": "unknown",
+            "TTS_ENABLED": "true",
+            "TTS_API_KEY": "tts-key",
+        }
+        with patch.dict(os.environ, values, clear=True):
+            with self.assertRaisesRegex(ConfigError, "TTS_PROVIDER"):
+                Settings.load(Path("does-not-exist"))
 
     def test_mysql_provider_still_requires_mysql_credentials(self) -> None:
         values = {

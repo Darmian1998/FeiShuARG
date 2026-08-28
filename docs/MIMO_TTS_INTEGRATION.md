@@ -1,4 +1,4 @@
-# MiMo NPC 语音接入
+# MiMo TTS 渠道接入
 
 > 状态：代码已经接通，并完成飞书音频发送验证
 > 更新日期：2026-08-21
@@ -13,9 +13,9 @@ NPC 先发送文字卡片，玩家可以立刻阅读。语音合成完成后，�
 
 ## 中心配置
 
-所有角色展示和声音配置都集中在 `src/npc.py` 的 `NpcProfile`：角色名称、自然出场提示、卡片颜色、允许出现的场景、允许知道的信息、MiMo 音色、声音性别和语气风格都在这里维护。卡片渲染和 TTS 读取同一个 Profile，不需要分别修改卡片与语音代码。
+所有角色展示和声音配置都集中在 `src/npc.py` 的 `NpcProfile`：角色名称、自然出场提示、卡片颜色、允许出现的场景、允许知道的信息、通用声音类型、声音性别和语气风格都在这里维护。角色配置不保存某家 TTS 的音色名称；具体渠道负责把通用声音类型映射到自己的音色。
 
-预置中文音色的性别固定为：冰糖、茉莉是女性；苏打、白桦是男性。代码在启动时校验配置，女性角色不能配置男性音色，男性角色也不能配置女性音色。音色与性别定义依据 [MiMo 官方语音合成文档](https://mimo.mi.com/docs/zh-CN/usage-guide/speech-synthesis)。
+MiMo 渠道在 `src/providers/tts.py` 中完成映射：`female_bright → 冰糖`、`female_calm → 茉莉`、`male_warm → 苏打`、`male_deep → 白桦`。代码会校验通用声音类型与角色性别，MiMo 音色定义依据[官方语音合成文档](https://mimo.mi.com/docs/zh-CN/usage-guide/speech-synthesis)。换用其他 TTS 时，只需提供另一份映射，不必修改 NPC 注册表。
 
 ## 语气与语速
 
@@ -24,7 +24,9 @@ NPC 先发送文字卡片，玩家可以立刻阅读。语音合成完成后，�
 全局默认语速为 1.25 倍：
 
 ```dotenv
-MIMO_TTS_SPEED=1.25
+TTS_PROVIDER=mimo
+TTS_ENABLED=true
+TTS_SPEED=1.25
 ```
 
 MiMo 负责音色和表演，返回 24 kHz 单声道 PCM。服务再使用 FFmpeg 的 `atempo=1.25` 转成飞书支持的 Opus，因此 1.25 是实际输出速度，不是模糊的“稍快一点”。
@@ -43,7 +45,7 @@ NarrativeAgent 生成已经通过边界检查的 NPC 正文
 
 这条链路适用于开场、可选旁证反应、剧情脉冲和场景内 NPC 回复，不再只给开场卡生成语音。Runtime 生成的后续 NPC 卡会从卡片标题恢复 `NpcProfile`，使用同一音色合成并把音频回复到原卡片下方。
 
-语音数量不按模板固定。使用 MiMo 时，服务端设置 `MIMO_TTS_ENABLED=true`；玩家还可以在开局前自然地说“开启语音”或“这局不要语音”控制本局 `voice_enabled`。两个开关都开启时，具有合法 `NpcProfile` 的 NPC 卡才生成语音；普通操作卡、角色卡和线索卡不合成语音。角色配置提供冰糖、茉莉、苏打、白桦四种中文音色并在不同 NPC 间复用。换成其他语音服务时，不需要修改游戏状态与卡片规则。
+语音数量不按模板固定。选择 MiMo 渠道时设置 `TTS_PROVIDER=mimo` 和 `TTS_ENABLED=true`；玩家还可以在开局前自然地说“开启语音”或“这局不要语音”控制本局 `voice_enabled`。两个开关都开启时，具有合法 `NpcProfile` 的 NPC 卡才生成语音；普通操作卡、角色卡和线索卡不合成语音。换成其他语音服务时，不需要修改游戏状态、卡片规则或 NPC 注册表。
 
 MiMo 使用 `mimo-v2.5-tts` 和 `/v1/chat/completions`，关闭 thinking。流式音频只收集 `choices[].delta.audio.data`，密钥仅保存在 `.env.local`。
 

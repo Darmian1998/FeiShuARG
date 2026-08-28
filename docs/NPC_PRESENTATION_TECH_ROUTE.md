@@ -138,7 +138,7 @@ MVP 使用飞书交互式消息卡片：
 }
 ```
 
-卡片遵循“声音如何出现、谁在说、说了什么”原则。不要加入频道、知识范围、消息类型、说话身份或状态标签等内部信息。NPC 语音作为这张卡片的飞书原生音频回复发送，详细方案见 [MIMO_TTS_INTEGRATION.md](./MIMO_TTS_INTEGRATION.md)。
+卡片遵循“声音如何出现、谁在说、说了什么”原则。不要加入频道、知识范围、消息类型、说话身份或状态标签等内部信息。NPC 语音作为这张卡片的飞书原生音频回复发送；TTS 使用通用配置，当前 MiMo 渠道的实现见 [MIMO_TTS_INTEGRATION.md](./MIMO_TTS_INTEGRATION.md)。
 
 ## 7. 为什么暂不创建多个机器人
 
@@ -183,7 +183,7 @@ NPC Bot Pool
 
 ```text
 src/npc.py
-    NPC 注册表、展示名称、声音性别、MiMo 音色与语气
+NPC 注册表、展示名称、声音性别、TTS 音色与语气
 
 src/cards.py
     NPC 卡片渲染
@@ -198,7 +198,7 @@ src/application/deployment.py
     世界开场和广播使用不同 NPC 卡片
 
 src/providers/tts.py
-    MiMo 流式合成、1.25 倍变速与 Opus 转码
+TTS 流式合成、语速调整与 Opus 转码
 
 src/application/voice_delivery.py
     把语音回复到对应 NPC 卡片并登记资源

@@ -7,7 +7,7 @@ import logging
 from ..config import Settings
 from ..feishu import FeishuGateway
 from ..npc import NpcProfile, npc_delivery_from_card
-from ..providers.tts import MimoTTSProvider
+from ..providers.tts import TTSProvider, create_tts_provider
 from ..store import Store
 
 LOGGER = logging.getLogger(__name__)
@@ -20,10 +20,12 @@ def voice_asset_cache_key(
 ) -> str:
     material = json.dumps(
         {
-            "model": getattr(settings, "mimo_tts_model", ""),
-            "speed": getattr(settings, "mimo_tts_speed", 1.25),
-            "voice": profile.voice.voice_id,
-            "text": MimoTTSProvider.build_synthesis_text(profile, dialogue),
+            "provider": getattr(settings, "tts_provider", ""),
+            "model": getattr(settings, "tts_model", ""),
+            "speed": getattr(settings, "tts_speed", 1.25),
+            "voice": profile.voice.voice_key,
+            "style": profile.voice.style,
+            "text": dialogue,
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -37,7 +39,7 @@ class VoiceDeliveryService:
         settings: Settings,
         store: Store,
         gateway: FeishuGateway,
-        provider: MimoTTSProvider | None = None,
+        provider: TTSProvider | None = None,
     ) -> None:
         self.settings = settings
         self.store = store
@@ -52,7 +54,7 @@ class VoiceDeliveryService:
         profile: NpcProfile,
         dialogue: str,
     ) -> str | None:
-        if not getattr(self.settings, "mimo_tts_enabled", False):
+        if not getattr(self.settings, "tts_enabled", False):
             return None
         session_loader = getattr(self.store, "session_by_id", None)
         if session_loader is not None:
@@ -68,11 +70,14 @@ class VoiceDeliveryService:
             ):
                 return None
         cache_key = voice_asset_cache_key(self.settings, profile, dialogue)
+        provider_name = getattr(self.settings, "tts_provider", "custom")
         clip = None
         try:
             file_key = self._cached_audio_file(session_id, cache_key)
             if not file_key:
-                provider = self.provider or MimoTTSProvider(self.settings)
+                provider = self.provider or create_tts_provider(self.settings)
+                if provider is None:
+                    return None
                 clip = provider.synthesize(profile, dialogue)
                 file_key = self.gateway.upload_audio(clip.path, clip.duration_ms)
                 self.store.record_resource(
@@ -82,9 +87,10 @@ class VoiceDeliveryService:
                     {
                         "cache_key": cache_key,
                         "speaker_id": profile.id,
-                        "voice_id": profile.voice.voice_id,
+                        "voice_key": profile.voice.voice_key,
                         "voice_gender": profile.voice.gender,
-                        "speaking_rate": self.settings.mimo_tts_speed,
+                        "speaking_rate": self.settings.tts_speed,
+                        "tts_provider": provider_name,
                         "duration_ms": clip.duration_ms,
                         "source": "runtime",
                     },
@@ -96,9 +102,10 @@ class VoiceDeliveryService:
                 audio_message_id,
                 {
                     "speaker_id": profile.id,
-                    "voice_id": profile.voice.voice_id,
+                    "voice_key": profile.voice.voice_key,
                     "voice_gender": profile.voice.gender,
-                    "speaking_rate": self.settings.mimo_tts_speed,
+                    "speaking_rate": self.settings.tts_speed,
+                    "tts_provider": provider_name,
                     "cache_key": cache_key,
                 },
             )

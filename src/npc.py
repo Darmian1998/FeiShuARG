@@ -10,19 +10,24 @@ class NpcAccessError(ValueError):
 
 @dataclass(frozen=True)
 class VoiceProfile:
-    voice_id: Literal["冰糖", "茉莉", "苏打", "白桦"]
+    voice_key: Literal[
+        "female_bright",
+        "female_calm",
+        "male_warm",
+        "male_deep",
+    ]
     gender: Literal["female", "male"]
     style: str
 
     def __post_init__(self) -> None:
         expected = {
-            "冰糖": "female",
-            "茉莉": "female",
-            "苏打": "male",
-            "白桦": "male",
-        }[self.voice_id]
+            "female_bright": "female",
+            "female_calm": "female",
+            "male_warm": "male",
+            "male_deep": "male",
+        }[self.voice_key]
         if self.gender != expected:
-            raise ValueError(f"音色 {self.voice_id} 与角色声音性别不一致")
+            raise ValueError(f"声音类型 {self.voice_key} 与角色声音性别不一致")
 
 
 @dataclass(frozen=True)
@@ -51,7 +56,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="blue",
         speaker_kind="舰载系统播报",
         entrance_cue="舰桥扬声器先响起一声短促的校验音。",
-        voice=VoiceProfile("茉莉", "female", "平静 干练"),
+        voice=VoiceProfile("female_calm", "female", "平静 干练"),
         allowed_scenes=frozenset(
             {"main", "bridge", "reactor_gallery", "navigation_observatory"}
         ),
@@ -65,7 +70,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="purple",
         speaker_kind="异常航行信号",
         entrance_cue="通讯频道被一阵失真的电流声强行占用，随后传来与你相似的声音。",
-        voice=VoiceProfile("白桦", "male", "深沉 磁性"),
+        voice=VoiceProfile("male_deep", "male", "深沉 磁性"),
         allowed_scenes=frozenset(
             {"main", "bridge", "reactor_gallery", "navigation_observatory"}
         ),
@@ -79,7 +84,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="orange",
         speaker_kind="飞船舰长",
         entrance_cue="头盔通讯里先传来一口压低的呼吸。",
-        voice=VoiceProfile("白桦", "male", "严肃 深沉"),
+        voice=VoiceProfile("male_deep", "male", "严肃 深沉"),
         allowed_scenes=frozenset(
             {"bridge", "reactor_gallery", "navigation_observatory"}
         ),
@@ -93,7 +98,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="indigo",
         speaker_kind="电台值班系统",
         entrance_cue="调音台上的值班指示灯依次亮起。",
-        voice=VoiceProfile("茉莉", "female", "平静 干练"),
+        voice=VoiceProfile("female_calm", "female", "平静 干练"),
         allowed_scenes=frozenset(
             {"main", "broadcast_booth", "tape_archive", "rooftop_antenna"}
         ),
@@ -107,7 +112,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="purple",
         speaker_kind="二十四小时后的主持人",
         entrance_cue="那盏早已断线的电话指示灯忽然闪烁，听筒里传来雨声。",
-        voice=VoiceProfile("冰糖", "female", "紧张 空灵"),
+        voice=VoiceProfile("female_bright", "female", "紧张 空灵"),
         allowed_scenes=frozenset(
             {"main", "broadcast_booth", "tape_archive", "rooftop_antenna"}
         ),
@@ -121,7 +126,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="turquoise",
         speaker_kind="档案管理系统",
         entrance_cue="档案柜深处传来低沉的解锁声，控制台随后自行亮起。",
-        voice=VoiceProfile("白桦", "male", "深沉 冷漠"),
+        voice=VoiceProfile("male_deep", "male", "深沉 冷漠"),
         allowed_scenes=frozenset(
             {"main", "archive_control", "memory_vault", "abyss_observation"}
         ),
@@ -135,7 +140,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="blue",
         speaker_kind="失联城市信号",
         entrance_cue="一阵低频脉冲穿过舱壁，研究站把它还原成了声音。",
-        voice=VoiceProfile("苏打", "male", "疲惫 空灵"),
+        voice=VoiceProfile("male_warm", "male", "疲惫 空灵"),
         allowed_scenes=frozenset(
             {"main", "archive_control", "memory_vault", "abyss_observation"}
         ),
@@ -149,7 +154,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="yellow",
         speaker_kind="博物馆闭馆系统",
         entrance_cue="大厅里所有停摆的钟同时敲响了一下。",
-        voice=VoiceProfile("茉莉", "female", "平静 冷漠"),
+        voice=VoiceProfile("female_calm", "female", "平静 冷漠"),
         allowed_scenes=frozenset(
             {"main", "chronology_hall", "restoration_workshop", "future_gallery"}
         ),
@@ -163,7 +168,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="blue",
         speaker_kind="缆车控制系统",
         entrance_cue="结霜的控制台发出一声旧式到站提示。",
-        voice=VoiceProfile("茉莉", "female", "平静 干练"),
+        voice=VoiceProfile("female_calm", "female", "平静 干练"),
         allowed_scenes=frozenset(
             {"main", "cable_control", "suspended_cabin", "summit_station"}
         ),
@@ -177,7 +182,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="red",
         speaker_kind="山顶站求救信号",
         entrance_cue="停运十年的山顶站广播器亮起红灯。电流声后，先传来五个陌生人的呼吸，最后响起一个与你相同的声音。",
-        voice=VoiceProfile("白桦", "male", "紧张 深沉"),
+        voice=VoiceProfile("male_deep", "male", "紧张 深沉"),
         allowed_scenes=frozenset(
             {"main", "cable_control", "suspended_cabin", "summit_station"}
         ),
@@ -191,7 +196,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="indigo",
         speaker_kind="世界状态引导",
         entrance_cue="周围的环境声忽然退远，只剩一个声音留在近处。",
-        voice=VoiceProfile("茉莉", "female", "平静 神秘"),
+        voice=VoiceProfile("female_calm", "female", "平静 神秘"),
         allowed_scenes=frozenset({"world_threshold"}),
         allowed_visibility=frozenset({"public", "private"}),
         knowledge_tags=frozenset({"public_state", "public_clues"}),
@@ -203,7 +208,7 @@ NPC_PROFILES: dict[str, NpcProfile] = {
         card_template="purple",
         speaker_kind="世界异常信号",
         entrance_cue="无法定位来源的回声贴着空间边缘传来。",
-        voice=VoiceProfile("白桦", "male", "克制 空灵"),
+        voice=VoiceProfile("male_deep", "male", "克制 空灵"),
         allowed_scenes=frozenset({"world_threshold"}),
         allowed_visibility=frozenset({"public", "private"}),
         knowledge_tags=frozenset({"public_state", "public_clues"}),

@@ -59,11 +59,12 @@ class Settings:
     world_input_token_soft_budget: int
     world_input_model_context_tokens: int
     world_input_context_reserve_tokens: int
-    mimo_tts_enabled: bool
-    mimo_api_key: str
-    mimo_api_base: str
-    mimo_tts_model: str
-    mimo_tts_speed: float
+    tts_provider: str
+    tts_enabled: bool
+    tts_api_key: str
+    tts_api_base: str
+    tts_model: str
+    tts_speed: float
     ark_web_search_enabled: bool
     ark_web_search_required_for_existing_works: bool
     ark_web_search_max_sources: int
@@ -214,25 +215,28 @@ class Settings:
             raise ConfigError(
                 "WORLD_INPUT_CONTEXT_RESERVE_TOKENS 必须不低于 4000 且小于模型上下文"
             )
-        mimo_tts_enabled = os.getenv("MIMO_TTS_ENABLED", "false").strip().lower() in {
+        tts_provider = os.getenv("TTS_PROVIDER", "mimo").strip().lower()
+        tts_enabled = os.getenv("TTS_ENABLED", "false").strip().lower() in {
             "1",
             "true",
             "yes",
             "on",
         }
-        mimo_api_key = os.getenv("MIMO_API_KEY", "").strip()
-        mimo_api_base = os.getenv(
-            "MIMO_API_BASE", "https://api.xiaomimimo.com/v1"
+        tts_api_key = os.getenv("TTS_API_KEY", "").strip()
+        tts_api_base = os.getenv(
+            "TTS_API_BASE", "https://api.xiaomimimo.com/v1"
         ).strip().rstrip("/")
-        mimo_tts_model = os.getenv("MIMO_TTS_MODEL", "mimo-v2.5-tts").strip()
+        tts_model = os.getenv("TTS_MODEL", "mimo-v2.5-tts").strip()
         try:
-            mimo_tts_speed = float(os.getenv("MIMO_TTS_SPEED", "1.25"))
+            tts_speed = float(os.getenv("TTS_SPEED", "1.25"))
         except ValueError as exc:
-            raise ConfigError("MIMO_TTS_SPEED 必须是数字") from exc
-        if not 0.5 <= mimo_tts_speed <= 2.0:
-            raise ConfigError("MIMO_TTS_SPEED 必须在 0.5～2.0 之间")
-        if mimo_tts_enabled and not mimo_api_key:
-            raise ConfigError("MIMO_TTS_ENABLED=true 时必须配置 MIMO_API_KEY")
+            raise ConfigError("TTS_SPEED 必须是数字") from exc
+        if not 0.5 <= tts_speed <= 2.0:
+            raise ConfigError("TTS_SPEED 必须在 0.5～2.0 之间")
+        if tts_enabled and tts_provider != "mimo":
+            raise ConfigError("当前代码的 TTS_PROVIDER 只支持 mimo")
+        if tts_enabled and not tts_api_key:
+            raise ConfigError("TTS_ENABLED=true 时必须配置 TTS_API_KEY")
         ark_web_search_enabled = os.getenv(
             "ARK_WEB_SEARCH_ENABLED", "false"
         ).strip().lower() in {"1", "true", "yes", "on"}
@@ -329,11 +333,12 @@ class Settings:
             world_input_token_soft_budget=world_input_token_soft_budget,
             world_input_model_context_tokens=world_input_model_context_tokens,
             world_input_context_reserve_tokens=world_input_context_reserve_tokens,
-            mimo_tts_enabled=mimo_tts_enabled,
-            mimo_api_key=mimo_api_key,
-            mimo_api_base=mimo_api_base,
-            mimo_tts_model=mimo_tts_model,
-            mimo_tts_speed=mimo_tts_speed,
+            tts_provider=tts_provider,
+            tts_enabled=tts_enabled,
+            tts_api_key=tts_api_key,
+            tts_api_base=tts_api_base,
+            tts_model=tts_model,
+            tts_speed=tts_speed,
             ark_web_search_enabled=ark_web_search_enabled,
             ark_web_search_required_for_existing_works=(
                 ark_web_search_required_for_existing_works
