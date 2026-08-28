@@ -39,14 +39,48 @@ def build_full_width_button_row(button: dict) -> dict:
     return row
 
 
-def build_compact_button_row(button: dict) -> dict:
-    """Keep a short utility action compact while preserving row alignment."""
+def _compact_spacer_column() -> dict:
+    return {
+        "tag": "column",
+        "width": "weighted",
+        "weight": 1,
+        "vertical_align": "top",
+        "elements": [{"tag": "markdown", "content": "\u200b"}],
+    }
 
-    return _build_button_row(
-        button,
-        button_width="default",
-        column_width="auto",
-    )
+
+def _build_centered_compact_buttons(buttons: tuple[dict, ...]) -> dict:
+    columns: list[dict] = [_compact_spacer_column()]
+    for button in buttons:
+        normalized = dict(button)
+        normalized["width"] = "default"
+        columns.append(
+            {
+                "tag": "column",
+                "width": "auto",
+                "vertical_align": "top",
+                "elements": [normalized],
+            }
+        )
+    columns.append(_compact_spacer_column())
+    return {
+        "tag": "column_set",
+        "flex_mode": "none",
+        "horizontal_spacing": "default",
+        "columns": columns,
+    }
+
+
+def build_compact_button_row(button: dict) -> dict:
+    """Center one compact utility action without stretching it."""
+
+    return _build_centered_compact_buttons((button,))
+
+
+def build_compact_button_pair(first: dict, second: dict) -> dict:
+    """Center a confirmation/cancel pair at intrinsic button width."""
+
+    return _build_centered_compact_buttons((first, second))
 
 
 def _contains_tag(node, tag: str) -> bool:

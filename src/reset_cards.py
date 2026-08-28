@@ -4,6 +4,7 @@ from .application.reset_flow import ResetFlowContext, ResetScope
 from .card_styles import (
     CARD_BUTTON_DANGER,
     CARD_BUTTON_OUTLINE,
+    build_compact_button_pair,
     build_full_width_button_row,
 )
 
@@ -62,35 +63,6 @@ def _context_value(
         "session_id": context.session_id or "",
         "collection_id": context.collection_id or "",
         "clear_conversation": clear_conversation,
-    }
-
-
-def _build_compact_action_pair(first: dict, second: dict) -> dict:
-    spacer = {
-        "tag": "column",
-        "width": "weighted",
-        "weight": 1,
-        "vertical_align": "top",
-        "elements": [{"tag": "markdown", "content": "\u200b"}],
-    }
-    columns: list[dict] = [spacer]
-    for button in (first, second):
-        compact = dict(button)
-        compact["width"] = "default"
-        columns.append(
-            {
-                "tag": "column",
-                "width": "auto",
-                "vertical_align": "top",
-                "elements": [compact],
-            }
-        )
-    columns.append(dict(spacer))
-    return {
-        "tag": "column_set",
-        "flex_mode": "none",
-        "horizontal_spacing": "default",
-        "columns": columns,
     }
 
 
@@ -155,7 +127,7 @@ def build_historical_cleanup_confirmation_card(
                     "只处理这一个已结束的 Session；当前运行中的游戏和正在编译的草稿不会改变。"
                 ),
             },
-            _build_compact_action_pair(
+            build_compact_button_pair(
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_DANGER,
@@ -237,7 +209,7 @@ def build_historical_cleanup_many_confirmation_card(candidates) -> dict:
                     + "\n\n当前运行中的游戏不会改变。"
                 ),
             },
-            _build_compact_action_pair(
+            build_compact_button_pair(
                 {
                     "tag": "button",
                     "type": CARD_BUTTON_DANGER,
@@ -349,7 +321,7 @@ def build_reset_confirmation_card(
                 "tag": "markdown",
                 "content": f"确认后，{warning}",
             },
-            _build_compact_action_pair(confirm_button, cancel_button),
+            build_compact_button_pair(confirm_button, cancel_button),
         ],
     }
 

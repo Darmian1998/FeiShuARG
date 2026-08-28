@@ -393,7 +393,12 @@ class CardTests(unittest.TestCase):
         delivered_button = card_buttons(delivered)[0]
         button_row = delivered["body"]["elements"][2]
         self.assertEqual(delivered_button["width"], "default")
-        self.assertEqual(button_row["columns"][0]["width"], "auto")
+        self.assertEqual(len(button_row["columns"]), 3)
+        self.assertEqual(button_row["columns"][0]["width"], "weighted")
+        self.assertEqual(button_row["columns"][1]["width"], "auto")
+        self.assertEqual(button_row["columns"][2]["width"], "weighted")
+        self.assertEqual(button_row["columns"][0]["weight"], 1)
+        self.assertEqual(button_row["columns"][2]["weight"], 1)
 
     def test_document_clue_card_leaves_the_evidence_image_in_the_document(self) -> None:
         card = build_document_clue_card(
