@@ -1,0 +1,161 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "template_version": "1.0",
+  "brief_id": "snow_cable_car_single_v1",
+  "preset_id": "snow_cable_car",
+  "title": "雪山最后一班缆车",
+  "premise": "暴雪封山后，最后一节空缆车停在半空。停运十年的山顶站却发来求救，载重记录里还出现了五名旧乘客和十七分钟后的你。",
+  "content_scale": "standard",
+  "reality_mode": "supernatural",
+  "duration_minutes": 20,
+  "image_enabled": true,
+  "player_count": 1,
+  "acts": [
+    {"id": "act_1", "name": "空缆车", "goal": "查清无人车厢为何留下六名乘客的载重与登车记录", "entry_beat": "末班缆车停在两站之间。监控里没有人，载重表和登车记录却都显示六名乘客。", "timeout_minutes": 6, "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C01"}}, "public_options": ["核对空车厢为何留下六条登车记录", "检查座位上尚未散去的热痕", "回应停运山顶站的旧线路广播"], "private_options": ["核对末班车的监控、载重和登车记录", "检查空座位上尚未散去的热痕", "询问控制系统：车门最后一次开启发生在哪里？"]},
+    {"id": "act_2", "name": "十七分钟的重叠", "goal": "进入悬停车厢和封闭山顶站，验证末班车与十年前停运之夜的重叠规则", "entry_beat": "五条乘客记录来自十年前的停运之夜，第六条却使用你的工号，时间比现在晚十七分钟。", "timeout_minutes": 8, "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C03"}}, "public_options": ["进入悬停车厢检查反常结霜和旧车票", "核对山顶站停运批文为何出现你的工号", "解析每十七分钟重播一次的求救"], "private_options": ["核对山顶站停运批文的覆写痕迹", "分析山顶站循环呼叫里的六个声音"]},
+    {"id": "act_3", "name": "最后一次启程", "goal": "决定重启线路接回五名旧乘客，还是永久切断这段时间重叠", "entry_beat": "旧站只会再与今晚重叠一次。启动索道可以让五名乘客回到现在，也会让一个周期后的你成为第六名登车者。", "timeout_minutes": 6, "exit_trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "rescue_or_cut"}}, "public_options": ["重启索道，完成十年前没有到站的末班车", "永久切断山顶线路，不让时间重叠继续扩散"], "private_options": []}
+  ],
+  "public_intro": "暴雪封山，最后一节缆车悬在山谷上方。车厢无人，停运十年的山顶站却亮起红灯；旧线路广播里，五个人正在等待这班车到站。",
+  "group_broadcast": "这里是山顶站末班车的五名乘客。我们在十年前的站台上，每隔十七分钟都能听见你的控制室。请告诉我们，这一次车会到站吗？",
+  "roles": [
+    {"id": "dispatcher", "name": "夜班调度员", "public_identity": "负责夜间索道调度和紧急制动", "secret": "第六条登车记录使用了你的工号，时间在十七分钟后；旧线路广播里也有一个与你相同的声音。", "goal": "弄清五名旧乘客与自己的未来回声如何进入同一班车，并决定完成救援还是切断重叠。"}
+  ],
+  "clues": [
+    {
+      "id": "C00",
+      "title": "夜班紧急处置规程",
+      "content": "索道异常时，调度员必须先核对载重和乘客记录，再决定是否把风险通报给救援组。",
+      "initial_owner_role": "dispatcher",
+      "public": false,
+      "document": {
+        "source": "雪山索道夜班安全规程",
+        "image_asset": "snow-emergency-procedure-v1.png",
+        "sections": [
+          {
+            "heading": "第一检查项",
+            "body": "确认车厢监控、载重传感器和乘客登车记录是否一致。"
+          },
+          {
+            "heading": "通报原则",
+            "body": "记录未核验前先由调度员保管；发送给山顶站后会立即影响救援线路。"
+          }
+        ],
+        "closing_note": "建议第一步：查看末班乘客记录。"
+      }
+    },
+    {
+      "id": "C01",
+      "title": "末班乘客与载重记录",
+      "content": "监控显示车厢无人，载重却对应六名乘客。前五条登车记录来自十年前的停运之夜，第六条使用你的工号，时间比现在晚十七分钟。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "雪山索道夜班调度台",
+        "image_asset": "snow-passenger-record-v1.png",
+        "sections": [
+          {"heading": "空车厢", "body": "末班缆车停在两站之间。监控画面里没有乘客，车门也没有在今晚开启，载重表却稳定在六人重量。"},
+          {"heading": "五条旧记录", "body": "前五名乘客的登车时间都停在十年前山顶站关闭的那一夜；他们正是事故档案里没有找到的五个人。"},
+          {"heading": "第六条记录", "body": "最后一条使用你的调度员工号，登车时间比现在晚十七分钟，恰好是旧线路广播再次响起的时刻。"}
+        ],
+        "closing_note": "六条记录不是六名旧乘客：其中五人来自停运之夜，第六人是一个周期后的你。"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "车厢内侧的旧站霜痕",
+      "content": "车厢内侧的霜里压着五张十年前的末班车票，窗上却多出一道今晚才写下的调度员工号。霜层每隔十七分钟融开又冻结一次，与旧线路广播同步。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "悬停车厢环境记录器",
+        "image_asset": "snow-inside-frost-v1.png",
+        "sections": [
+          {"heading": "五张旧车票", "body": "座位下压着五张停运之夜的末班票，编号与事故档案里的五名失踪乘客一一对应。"},
+          {"heading": "第六道痕迹", "body": "内窗霜层上写着你的工号，笔迹尚未出现于当前监控；系统预计它会在十七分钟后的下一次重叠中形成。"}
+        ],
+        "closing_note": "五名旧乘客一直在等待末班车；第六个位置留给将要启动线路的调度员回声。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "山顶站十七分钟循环呼叫",
+      "content": "山顶站每隔十七分钟重播同一段求救：五名旧乘客依次报出姓名，最后还有一个与你相同的声音，准确说出你尚未下达的启动指令。六个声音从未增减，始终对应同一趟未完成的末班车。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "封闭山顶站应急通信台",
+        "image_asset": "snow-summit-loop-call-v1.png",
+        "sections": [
+          {"heading": "五名乘客", "body": "呼叫中的五个姓名与十年前的失踪名单一致。他们都认为自己只在封闭站台上等了十七分钟。"},
+          {"heading": "第六个声音", "body": "最后说话的人与你声纹相同，并读出下一次重叠时才会生成的启动校验码。"}
+        ],
+        "closing_note": "重叠规则已经完整：五名旧乘客留在停运之夜，一个周期后的你负责把末班车送回今晚。"
+      }
+    },
+    {
+      "id": "C04",
+      "title": "空座位上的六处热痕",
+      "content": "热成像在无人车厢里读出六处刚刚离座的轮廓。前五处与十年前事故照片中的乘客体型吻合，第六处的站姿和工牌位置与你完全相同。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "末班缆车热成像缓存",
+        "image_asset": "snow-residual-heat-v1.png",
+        "sections": [
+          {"heading": "五处旧乘客轮廓", "body": "前五处热痕的身高和座位分布，与停运之夜留下的站台合影一致。"},
+          {"heading": "调度员位置", "body": "第六处热痕站在车门控制杆旁，姿态、工牌高度和你当前的站姿相同。"}
+        ],
+        "closing_note": "热痕不是新的六名陌生人，而是五名旧乘客与一个周期后的你留下的重叠。"
+      }
+    },
+    {
+      "id": "C05",
+      "title": "山顶站废止批文的覆写页",
+      "content": "十年前的停运批文承认：末班车驶离山顶站后从线路上消失，五名乘客没有到达山下。批文附页却在今晚自动生成，使用你的工号，要求在下一次十七分钟重叠后永久切断线路。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "索道公司历史批文缓存",
+        "image_asset": "snow-closure-override-v1.png",
+        "sections": [
+          {"heading": "停运之夜", "body": "批文原件记录末班车在五名乘客登车后从主索监控中消失。山下没有到站记录，山顶站却一直保留发车状态。"},
+          {"heading": "今晚附页", "body": "系统刚生成的附页使用你的工号，生效时间在十七分钟后：若救援未完成，线路必须永久断开，防止重叠扩散到山下站。"}
+        ],
+        "closing_note": "不是有人冒用你的身份；这份附页来自完成选择后的调度员回声。"
+      }
+    }
+  ],
+  "locations": [
+    {"id": "cable_control", "name": "缆车控制室", "visual_brief": "冷月照亮结霜控制室和停在半空的缆车，红色警示灯映在黑色设备表面。", "unlock_clue": "C01"},
+    {"id": "suspended_cabin", "name": "悬停车厢", "visual_brief": "空车厢悬在雪谷上方，结霜车窗透出月光，暖色应急灯照亮无人长椅。", "unlock_clue": "C02"},
+    {"id": "summit_station", "name": "封闭山顶站", "visual_brief": "积雪覆盖的山顶站台空无一人，索道机械沉默，红色信标在低云中闪烁。", "unlock_clue": "C03"}
+  ],
+  "actions": [
+    {"action": "investigate", "target": "passenger_log", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C01", "requires_phase": "act_1", "player_label": "核对末班车的监控、载重和登车记录"}},
+    {"action": "investigate", "target": "seat_heat_trace", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C04", "requires_phase": "act_1", "player_label": "检查空座位上尚未散去的热痕"}},
+    {"action": "enter", "target": "cable_control", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "enter", "target": "suspended_cabin", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "investigate", "target": "inner_frost_trace", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C02", "requires_clue": "C01", "requires_scene": "suspended_cabin", "requires_phase": "act_2", "player_label": "检查车厢内侧的结霜和旧车票"}},
+    {"action": "investigate", "target": "closure_overwrite", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C05", "requires_clue": "C01", "requires_phase": "act_2", "player_label": "核对山顶站停运批文的覆写痕迹"}},
+    {"action": "enter", "target": "summit_station", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C02"}},
+    {"action": "investigate", "target": "looping_distress_call", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C03", "requires_clue": "C02", "requires_scene": "summit_station", "requires_phase": "act_2", "player_label": "分析山顶站循环呼叫里的六个声音"}},
+    {"action": "commit", "target": "c01", "rule_id": "clue_committed", "bindings": {"clue_id": "C01", "player_label": "把六条登车记录接入旧线路广播"}},
+    {"action": "commit", "target": "c03", "rule_id": "clue_committed", "bindings": {"clue_id": "C03", "player_label": "用循环呼叫记录锁定最后一次救援窗口"}},
+    {"action": "choose", "target": "rescue", "rule_id": "final_choice_equals", "bindings": {"choice": "rescue"}},
+    {"action": "choose", "target": "cut", "rule_id": "final_choice_equals", "bindings": {"choice": "cut"}}
+  ],
+  "timed_events": [
+    {"id": "summit_call", "title": "旧站再次与今晚重叠", "after_minutes": 3, "trigger_after_clue": "C02", "trigger": {"rule_id": "stability_delta_on_timer", "bindings": {"variable": "stability", "delta": -13}}, "public_beat": "你把五张旧车票的编号输入线路诊断系统，山顶站的红灯依次亮起。悬停车厢的门在半空打开，门外不再是雪谷，而是十年前停运之夜的站台。五名乘客站在白雾里；广播中与你相同的声音说，下一次十七分钟重叠就是唯一能让车厢完整往返的机会。", "announcement_tease": "旧车票编号可以校准山顶站的失踪记录，验证空车厢是否正与停运之夜的末班车重叠。", "followup_options": ["确认站台上的五个人就是十年前的失踪乘客", "核对第六个声音为何知道尚未生成的启动校验码", "在接回乘客与永久切断重叠之间评估代价"]}
+  ],
+  "endings": [
+    {"id": "rescue", "name": "重启索道，接回末班乘客", "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "rescue"}}, "public_beat": "你在下一次红灯亮起前解除制动，让空车驶入十年前的山顶站。白雾吞没车厢十七分钟后，它重新出现在今晚的主索上；五名乘客依次走下车，每个人都坚持自己只在站台上等了一班普通的末班车。\n\n第六个座位没有乘客，只留下你此刻佩戴的调度员徽章。循环呼叫终于有了完整解释：五名旧乘客一直困在未完成的行程里，而一个周期后的你进入重叠，把启动校验码和徽章留给现在。你救回了他们，也完成了第六条登车记录；代价是山顶站与今晚的连接在车厢到站后永久关闭。\n\n最年轻的乘客把徽章交还给你，金属边缘像被风雪磨过十年。暴雪渐弱，五双脚印第一次从车门延伸到山下站台。你抬头时，山顶那盏红灯已经熄灭，控制室只剩真实而安静的到站铃声。"},
+    {"id": "cut", "name": "永久切断山顶线路", "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "cut"}}, "public_beat": "你没有启动末班车，而是在下一次重叠前拉下永久断路闸。山顶站的五个名字仍依次从广播里传来，最后那个与你相同的声音没有求救，只平静地读出线路终止时间；随后，白雾里的站台和悬在半空的门一起消失。\n\n切断线路阻止停运之夜继续侵入今晚，也让第六条登车记录从系统中消失。代价是五名乘客仍留在那段未完成的十七分钟里，你拒绝成为把他们带回来的第六名登车者。批文附页上的签名随之淡去，只剩十年前那份无人能够解释的失踪记录。\n\n天亮后，控制台打印出最后一张清单：前五个名字仍在，第六行已经空白，底部盖着“线路永久关闭”的红章。阳光照进无人车厢，玻璃上的五枚霜痕慢慢融化。旧线路广播再没有响起，山谷恢复了漫长而普通的寂静。"}
+  ],
+  "state_variables": {"phase": "act_1", "stability": 70, "final_choice": ""},
+  "resource_plan": [
+    {"logical_id": "main_chat", "resource_type": "chat", "temporary": true, "cleanup_action": "delete_chat"},
+    {"logical_id": "passenger_record", "resource_type": "docx", "temporary": true, "cleanup_action": "delete_document"},
+    {"logical_id": "passenger_record_permission", "resource_type": "doc_permission", "temporary": true, "cleanup_action": "revoke_document_permission"}
+  ],
+  "presentation": {"scene_id": "cable_control", "scene_name": "缆车控制室", "opening_speaker_id": "cable_station", "broadcast_speaker_id": "summit_signal", "image_asset": "snow_cable_car"}
+}

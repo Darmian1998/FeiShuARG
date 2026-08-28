@@ -1,0 +1,219 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "template_version": "1.0",
+  "brief_id": "fog_harbor_radio_single_v1",
+  "preset_id": "fog_harbor_radio",
+  "title": "雾港午夜电台",
+  "premise": "浓雾封锁港口后，一名自称来自明晚的听众打进直播间，并预告尚未发生的失踪案。",
+  "content_scale": "standard",
+  "reality_mode": "supernatural",
+  "duration_minutes": 20,
+  "image_enabled": true,
+  "player_count": 1,
+  "acts": [
+    {
+      "id": "act_1",
+      "name": "异常来电",
+      "goal": "确认来电并非普通恶作剧，找到第一处时间异常",
+      "entry_beat": "午夜节目刚开始，港口因浓雾停航，一个陌生号码切进只对内部开放的直播线路。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C01"}},
+      "public_options": ["确认陌生来电是否来自明夜", "检查为何内部监听线路先于来电亮起", "追问来电者为何知道主持人的童年记忆"],
+      "private_options": ["调取陌生来电的完整转写", "检查没有亮起的备用监听线路", "回应陌生来电，确认对方现在能看到什么"]
+    },
+    {
+      "id": "act_2",
+      "name": "二十四小时回声",
+      "goal": "进入磁带档案室和屋顶天线平台，核对备份录音、港口记录与信号回路",
+      "entry_beat": "应急录音机吐出一盘刚刚写入的备份带，里面却录着明晚同一时刻的节目。",
+      "timeout_minutes": 8,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C03"}},
+      "public_options": ["沿二十四小时备份带追查回声频率", "核对港务局为何提前撤回失踪名单", "登上屋顶确认声音为何会提前一天返回"],
+      "private_options": ["核对港务局刚刚撤回的名单", "询问电台值班系统：谁删除了第一段录音？"]
+    },
+    {
+      "id": "act_3",
+      "name": "是否播出",
+      "goal": "决定公开未来警告，还是封存异常频段",
+      "entry_beat": "港务局确认，七码头仓库的安全继电器会在明晚午夜失效；事故与广播无关，但是否让全城听见警告，将决定这条二十四小时声音回路是否闭合。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "broadcast_or_archive"}},
+      "public_options": ["公开明夜警告，让全城提前听见未来", "封存异常频段，拒绝完成来电中的因果循环"],
+      "private_options": []
+    }
+  ],
+  "public_intro": "浓雾封锁了雾港。午夜节目刚开播，一通不可能接入的电话占用了直播线路。",
+  "group_broadcast": "不要挂断。我只能把声音送回二十四小时前。明晚这个时候，七码头会有人被困在雾里。",
+  "roles": [
+    {
+      "id": "radio_host",
+      "name": "夜班主持人",
+      "public_identity": "负责雾港电台午夜节目和紧急广播线路",
+      "secret": "来电者说出的童年记忆，从未被你告诉过任何人。",
+      "goal": "查明来电者身份，并决定是否向全城播出未来警告。"
+    }
+  ],
+  "clues": [
+    {
+      "id": "C00",
+      "title": "午夜值班交接单",
+      "content": "上一班主持人把异常来电的调取权限单独交给了你，并提醒未经核验的录音不能直接播出。",
+      "initial_owner_role": "radio_host",
+      "public": false,
+      "document": {
+        "source": "雾港电台午夜班交接记录",
+        "image_asset": "fog-shift-handover-v1.png",
+        "sections": [
+          {
+            "heading": "交接事项",
+            "body": "夜间来电会自动转写并保存在停用频段档案中，主持人拥有唯一调取权限。"
+          },
+          {
+            "heading": "播出规则",
+            "body": "先核对时间、港区编号和来电者身份，再决定是否把录音接入直播频段。"
+          }
+        ],
+        "closing_note": "建议第一步：查看异常通话记录。"
+      }
+    },
+    {
+      "id": "C01",
+      "title": "来自明夜的通话转写",
+      "content": "转写记录显示，来电时间比现在晚二十四小时。对方准确报出了港口仓库编号和你从未公开的童年暗号。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "雾港电台夜间来电自动转写",
+        "image_asset": "fog-midnight-call-v1.png",
+        "sections": [
+          {"heading": "来电情况", "body": "信号从一段已经停用的港区频率接入，持续四十六秒。录音里能听见海雾警报和远处的装卸铃。"},
+          {"heading": "对方说了什么", "body": "来电者预告明晚会有人在七码头失踪，并准确说出了仓库编号和主持人从未公开的童年暗号。"},
+          {"heading": "不对劲的地方", "body": "系统记录的接入日期比今晚晚二十四小时；实体磁带没有穿越，而是今晚的录音机把接收到的未来声音写进了一盘本地空白带。"}
+        ],
+        "closing_note": "如果公开播出这段录音，整座雾港都会听见。"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "二十四小时备份录音",
+      "content": "电台的滚动备份本应只保存过去二十四小时，却出现了一段标记为明晚的节目。录音里的主持人使用你的声音，并提前说出了今晚来电的下一句话。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "磁带档案室二十四小时滚动备份机",
+        "image_asset": "fog-old-frequency-tape-v1.png",
+        "sections": [
+          {"heading": "备份规则", "body": "这台录音机只保存过去二十四小时的节目，旧内容会自动覆盖，不可能写入明天的时间戳。"},
+          {"heading": "节目内容", "body": "新增片段来自明晚同一时刻，主持人使用你的声音，并准确接上了今晚来电尚未说出的后半句。"}
+        ],
+        "closing_note": "磁带背景噪声来自屋顶天线，而不是港区电话线路。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "屋顶信号三角定位",
+      "content": "天线阵列确认，异常来电并非来自七码头，而是电台明晚的应急广播被海雾反射回二十四小时前。只有声音和录音时间戳穿过了回路；来电者正是明晚仍在值班的你。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "屋顶天线阵列定位报告",
+        "image_asset": "fog-rooftop-triangulation-v1.png",
+        "sections": [
+          {"heading": "定位结果", "body": "三个接收点都把信号源指向电台主天线，时间偏移约二十四小时。"},
+          {"heading": "因果异常", "body": "如果今晚公开警告，明晚的广播才会存在；如果封存，来电者也可能从未出现。"}
+        ],
+        "closing_note": "第二次来电完成前，定位结果仍可能发生变化。"
+      }
+    },
+    {
+      "id": "C04",
+      "title": "未亮起的第二监听灯",
+      "content": "来电接入时，主直播轨没有任何电平，真正闪动的是一盏早已断线的第二监听灯。灯罩里传出的不是电话线路，而是你将在明晚同一时刻说出的节目开场白。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "雾港电台直播台硬件诊断",
+        "image_asset": "fog-second-monitor-light-v1.png",
+        "sections": [
+          {"heading": "异常通道", "body": "陌生来电没有占用主直播轨，声音来自十年前停用的第二监听线路。"},
+          {"heading": "提前播音", "body": "监听灯中出现了尚未说出口的节目开场白，声音与主持人完全一致。"}
+        ],
+        "closing_note": "来电不只从明夜传来，它还在提前录制你今晚的选择。"
+      }
+    },
+    {
+      "id": "C05",
+      "title": "港务局撤回的失踪名单",
+      "content": "港务局的本地语音预警系统听到回传广播后，自动生成又撤回了一份明日失踪名单。名单上没有来电者，却有三名听众和你的名字；撤回理由写着“广播尚未发生，案件不能成立”。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "港务局紧急通告缓存",
+        "image_asset": "fog-withdrawn-missing-list-v1.png",
+        "sections": [
+          {"heading": "提前生成", "body": "名单不是从明天传回的文件，而是本地预警系统解析未来广播后自动生成；创建时间早于节目开播，案件日期标为明天。"},
+          {"heading": "撤回说明", "body": "通告因“广播尚未发生”而撤回，说明有人把节目播出当作案件成立条件。"}
+        ],
+        "closing_note": "公开警告可能救人，也可能正是让名单生效的那一步。"
+      }
+    }
+  ],
+  "locations": [
+    {"id": "broadcast_booth", "name": "午夜播音间", "visual_brief": "雨夜播音间俯瞰雾港，模拟调音台与波形屏在深青阴影中发出暖光。", "unlock_clue": "C01"},
+    {"id": "tape_archive", "name": "磁带档案室", "visual_brief": "地下档案室排列着成墙磁带和旧播放机，雨水映在地面，唯一设备仍亮着。", "unlock_clue": "C02"},
+    {"id": "rooftop_antenna", "name": "屋顶天线平台", "visual_brief": "湿冷屋顶布满天线与拉索，海雾吞没港口，远处灯塔和异常脉冲同时闪烁。", "unlock_clue": "C03"}
+  ],
+  "actions": [
+    {"action": "investigate", "target": "call_record", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C01", "requires_phase": "act_1", "player_label": "调取陌生来电的完整转写"}},
+    {"action": "investigate", "target": "second_monitor_light", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C04", "requires_phase": "act_1", "player_label": "检查没有亮起的备用监听线路"}},
+    {"action": "enter", "target": "broadcast_booth", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "enter", "target": "tape_archive", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "investigate", "target": "old_frequency_tape", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C02", "requires_clue": "C01", "requires_scene": "tape_archive", "requires_phase": "act_2", "player_label": "播放档案室里的二十四小时备份带"}},
+    {"action": "investigate", "target": "withdrawn_missing_list", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C05", "requires_clue": "C01", "requires_phase": "act_2", "player_label": "核对港务局刚刚撤回的名单"}},
+    {"action": "enter", "target": "rooftop_antenna", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C02"}},
+    {"action": "investigate", "target": "antenna_triangulation", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C03", "requires_clue": "C02", "requires_scene": "rooftop_antenna", "requires_phase": "act_2", "player_label": "定位异常来电的真实信号源"}},
+    {"action": "commit", "target": "c01", "rule_id": "clue_committed", "bindings": {"clue_id": "C01", "player_label": "将通话转写接入直播线路"}},
+    {"action": "commit", "target": "c03", "rule_id": "clue_committed", "bindings": {"clue_id": "C03", "player_label": "确认屋顶信号定位"}},
+    {"action": "choose", "target": "broadcast", "rule_id": "final_choice_equals", "bindings": {"choice": "broadcast"}},
+    {"action": "choose", "target": "archive", "rule_id": "final_choice_equals", "bindings": {"choice": "archive"}}
+  ],
+  "timed_events": [
+    {
+      "id": "second_call",
+      "title": "备份载波重新接通明夜线路",
+      "after_minutes": 3,
+      "trigger_after_clue": "C02",
+      "trigger": {"rule_id": "stability_delta_on_timer", "bindings": {"variable": "stability", "delta": -12}},
+      "public_beat": "你播放二十四小时备份带时，尾部一段原本空白的载波占用了直播线路，同一个声音因此重新接入。背景里播放的正是你还没有说出口的警告。来电者不再变声：她就是明晚仍在值班的你，正在确认这条声音回路是否已经闭合；港口三处仓库警报同时亮起。",
+      "announcement_tease": "备份带尾部的空白载波能够重新接通明夜线路，并验证来电者是否就是二十四小时后的主持人。",
+      "followup_options": ["追问明晚的自己为何必须完成回拨", "核对仓库警报与撤回名单是否属于同一事故", "在公开警告与切断声音回路之间判断代价"]
+    }
+  ],
+  "endings": [
+    {
+      "id": "broadcast",
+      "name": "公开明夜警告",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "broadcast"}},
+      "public_beat": "你推起总控推子，把仓库编号、继电器故障和疏散路线送进全城广播。雾里的三处港区同时亮起警示灯，救援队赶在仓库自动封闭前带出了所有人；明晚失踪名单上的名字逐个消失。\n\n广播也让二十四小时声音回路彻底闭合。你终于明白来电者为什么知道童年暗号：她就是明晚仍坐在这间播音室里的你。为了保住已经获救的这条时间线，二十四小时后的你必须按照今晚听见的顺序完成那通回拨，一个字也不能遗漏。\n\n第二天午夜，你再次坐到调音台前。浓雾贴着玻璃，断线的监听灯自行亮起；你对二十四小时前的自己说完最后一句警告，然后挂断。灯光熄灭，备份带恢复正常转动，耳机里只剩海潮。这个声音回路到此闭合，没有再开始下一轮。"
+    },
+    {
+      "id": "archive",
+      "name": "封存异常频段",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "archive"}},
+      "public_beat": "你没有把异常声音送上直播，而是切断应急天线的回传频段，并通过普通港务线路提交仓库坐标和继电器故障。救援队把它当作一次无法核实的匿名报告，却仍在仓库封闭前完成了疏散。\n\n二十四小时声音回路随之断开。明晚的你不再需要守在电话另一端，童年暗号也重新只属于你；代价是这次预警没有进入公共广播记录，没人知道疏散源自一通跨越时间的来电，所有证据都只能留在你的私人档案里。\n\n第二天午夜，滚动备份机按时覆盖旧内容。那段明晚录音从磁带上慢慢退成空白，第二监听灯没有再次亮起。你打开麦克风，窗外的雾正在散，而这一次，耳机里没有另一个自己等着回答。"
+    }
+  ],
+  "state_variables": {"phase": "act_1", "stability": 74, "final_choice": ""},
+  "resource_plan": [
+    {"logical_id": "main_chat", "resource_type": "chat", "temporary": true, "cleanup_action": "delete_chat"},
+    {"logical_id": "future_call", "resource_type": "docx", "temporary": true, "cleanup_action": "delete_document"},
+    {"logical_id": "future_call_permission", "resource_type": "doc_permission", "temporary": true, "cleanup_action": "revoke_document_permission"}
+  ],
+  "presentation": {
+    "scene_id": "broadcast_booth",
+    "scene_name": "午夜播音间",
+    "opening_speaker_id": "fog_station",
+    "broadcast_speaker_id": "midnight_caller",
+    "image_asset": "fog_harbor_radio"
+  }
+}

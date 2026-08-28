@@ -1,0 +1,219 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "template_version": "1.0",
+  "brief_id": "deep_sea_archive_single_v1",
+  "preset_id": "deep_sea_archive",
+  "title": "深海失落档案",
+  "premise": "研究站外出现一座不应存在的发光城市，档案库同时收到一份来自城内的求救记录。",
+  "content_scale": "standard",
+  "reality_mode": "speculative",
+  "duration_minutes": 20,
+  "image_enabled": true,
+  "player_count": 1,
+  "acts": [
+    {
+      "id": "act_1",
+      "name": "海底城亮起",
+      "goal": "确认观察窗外的城市不是设备幻象，并找到第一份异常档案",
+      "entry_beat": "深海研究站从静默中恢复，海床上亮起一座地图里不存在的城市。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C01"}},
+      "public_options": ["确认海底城是否真实存在", "检查观察窗内侧为何留下湿手印", "询问档案系统是谁封存了城市坐标"],
+      "private_options": ["核对封存区里的城市工程档案", "检查观察窗内侧的新鲜手印", "询问档案系统：是谁最后修改了封存区权限？"]
+    },
+    {
+      "id": "act_2",
+      "name": "失落档案",
+      "goal": "进入记忆档案库和深渊观测廊，核对个人记忆、城市信号与建造档案",
+      "entry_beat": "封存区自动打开，里面的建造记录竟然带有玩家本人的签名。",
+      "timeout_minutes": 8,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C03"}},
+      "public_options": ["沿缺失记忆追查谁关闭了海底城", "核对研究站为何把维护员识别为建造者", "监听城市信标是否在模仿人的生命节律"],
+      "private_options": ["核对研究站保存的原始建造者体征", "分析海底城信标的回应规律"]
+    },
+    {
+      "id": "act_3",
+      "name": "最后连接",
+      "goal": "决定唤醒海底城，还是永久封存它的坐标",
+      "entry_beat": "研究站只剩一次深海连接机会，城市中央的信标正在等待回应。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "awaken_or_seal"}},
+      "public_options": ["回应海底城，让沉睡居民与记忆重新上线", "永久封存坐标，阻止城市继续复制维护员"],
+      "private_options": []
+    }
+  ],
+  "public_intro": "研究站外的海床亮起了城市轮廓。与此同时，封存档案库收到一份来自城内的求救记录。",
+  "group_broadcast": "如果你能看到这条记录，说明我们还没有彻底沉睡。请不要再次关闭城市。",
+  "roles": [
+    {
+      "id": "archivist",
+      "name": "深海档案员",
+      "public_identity": "负责研究站历史记录和封存区权限",
+      "secret": "一份旧建造记录上有你的签名，但日期早于你的出生时间。",
+      "goal": "查明自己与海底城的关系，并决定是否重新建立连接。"
+    }
+  ],
+  "clues": [
+    {
+      "id": "C00",
+      "title": "封存档案访问密钥",
+      "content": "研究站把一枚只对档案员生效的旧密钥交给了你，它可以打开一份未登记的深海工程档案。",
+      "initial_owner_role": "archivist",
+      "public": false,
+      "document": {
+        "source": "深海研究站档案权限交接",
+        "image_asset": "deep-archive-key-v1.png",
+        "sections": [
+          {
+            "heading": "密钥权限",
+            "body": "该密钥可以读取研究站最早一批封存工程记录，但不能自动解除档案封锁。"
+          },
+          {
+            "heading": "调查要求",
+            "body": "档案员需要先核对蓝图、年代和授权签名，再决定是否让研究组知情。"
+          }
+        ],
+        "closing_note": "建议第一步：调查封存档案。"
+      }
+    },
+    {
+      "id": "C01",
+      "title": "海底城建造记录",
+      "content": "档案记载，这座城市曾由研究站前身建造。最后一页的授权签名与你完全一致，日期却早了四十七年。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "深海研究站封存工程档案",
+        "image_asset": "deep-city-blueprint-v1.png",
+        "sections": [
+          {"heading": "档案来历", "body": "这组蓝图藏在研究站最早一批工程资料里，目录没有登记，纸张却通过了年代检测。"},
+          {"heading": "蓝图内容", "body": "图纸描绘了一座建在海沟底部的封闭城市，供能管线与现在的研究站完全相连。"},
+          {"heading": "不对劲的地方", "body": "末页授权签名与你完全一致，但落款日期在你出生前四十七年。"}
+        ],
+        "closing_note": "图纸边缘还标着一条尚未启用的唤醒线路。"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "缺失的记忆圆筒",
+      "content": "记忆档案库里缺失的圆筒属于你。索引显示，你曾自愿参与海底城维护计划，但相关记忆在入站时被删除。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "记忆档案库个人索引",
+        "image_asset": "deep-memory-cylinder-v1.png",
+        "sections": [
+          {"heading": "缺失记录", "body": "与你生物编号对应的记忆圆筒只剩空位，取用时间正是你进入研究站的那一天。"},
+          {"heading": "计划关联", "body": "索引把你列为海底城维护计划的自愿参与者，而不是偶然发现档案的后来者。"}
+        ],
+        "closing_note": "圆筒最后一次同步位置指向深渊观测廊。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "城市信标回应模式",
+      "content": "观测廊记录显示，城市信标一直在模仿你的生命节律。它的求救不是诱骗，而是在等待原维护员完成中断的唤醒流程。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "深渊观测廊信标分析",
+        "image_asset": "deep-beacon-pattern-v1.png",
+        "sections": [
+          {"heading": "信号节律", "body": "城市每次亮起都与你的心率和呼吸周期同步，误差不足千分之一秒。"},
+          {"heading": "维护请求", "body": "解码后的信号不是攻击指令，而是一份等待原维护员确认的恢复流程。"}
+        ],
+        "closing_note": "第一次城市脉冲结束后，才能判断回应是否会危及研究站。"
+      }
+    },
+    {
+      "id": "C04",
+      "title": "观察窗内侧的湿手印",
+      "content": "观察窗的智能维护膜在内侧复现了一枚带海水盐分的手印，指纹与你一致。记录显示舱内过去十二小时无人靠近；触发指令来自海底城保存的维护员生物模板。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "深海观察窗环境传感器",
+        "image_asset": "deep-wet-handprint-v1.png",
+        "sections": [
+          {"heading": "复现方式", "body": "承压窗的智能维护膜可以从外部诊断信号在内侧复现压力、盐分和温度，舱内不需要有人接近。"},
+          {"heading": "身份匹配", "body": "海底城提交的维护员模板与玩家指纹完全一致，说明它仍把这组生物特征当作开门密钥。"}
+        ],
+        "closing_note": "这不是另一个你隔窗留下的手印，而是城市在用旧维护员模板测试研究站。"
+      }
+    },
+    {
+      "id": "C05",
+      "title": "研究站建造者体征匹配",
+      "content": "研究站的原始建造者档案没有姓名，只保存了一组生命体征。系统将它与你当前的心率、虹膜和旧伤位置全部匹配，建造日期却早于你的出生。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "研究站核心身份库",
+        "image_asset": "deep-founder-biometrics-v1.png",
+        "sections": [
+          {"heading": "匿名建造者", "body": "档案删除了姓名与照片，只留下无法伪造的生命体征数据。"},
+          {"heading": "不可能的年代", "body": "全部数据与你相符，但记录完成于你出生前四十七年。"}
+        ],
+        "closing_note": "海底城可能不是在等待现在的你，而是在等待它保存过的那个版本。"
+      }
+    }
+  ],
+  "locations": [
+    {"id": "archive_control", "name": "深海档案控制室", "visual_brief": "冷蓝控制室隔窗俯瞰发光海底城，档案柜和扫描台仍在低功率运行。", "unlock_clue": "C01"},
+    {"id": "memory_vault", "name": "记忆档案库", "visual_brief": "密封库房排列透明记忆圆筒和深色档案箱，一处发光空位显示记录被取走。", "unlock_clue": "C02"},
+    {"id": "abyss_observation", "name": "深渊观测廊", "visual_brief": "弧形观测廊面向沉睡海底城，远处信标依次亮起，湿润金属地面映出青光。", "unlock_clue": "C03"}
+  ],
+  "actions": [
+    {"action": "investigate", "target": "sealed_archive", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C01", "requires_phase": "act_1", "player_label": "核对封存区里的城市工程档案"}},
+    {"action": "investigate", "target": "inside_window_handprint", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C04", "requires_phase": "act_1", "player_label": "检查观察窗内侧的新鲜手印"}},
+    {"action": "enter", "target": "archive_control", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "enter", "target": "memory_vault", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "investigate", "target": "missing_memory_cylinder", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C02", "requires_clue": "C01", "requires_scene": "memory_vault", "requires_phase": "act_2", "player_label": "检查记忆档案库里的空缺索引"}},
+    {"action": "investigate", "target": "builder_biometrics", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C05", "requires_clue": "C01", "requires_phase": "act_2", "player_label": "核对研究站保存的原始建造者体征"}},
+    {"action": "enter", "target": "abyss_observation", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C02"}},
+    {"action": "investigate", "target": "city_beacon_pattern", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C03", "requires_clue": "C02", "requires_scene": "abyss_observation", "requires_phase": "act_2", "player_label": "分析海底城信标的回应规律"}},
+    {"action": "commit", "target": "c01", "rule_id": "clue_committed", "bindings": {"clue_id": "C01", "player_label": "用建造记录解除档案封锁"}},
+    {"action": "commit", "target": "c03", "rule_id": "clue_committed", "bindings": {"clue_id": "C03", "player_label": "向城市信标提交回应分析"}},
+    {"action": "choose", "target": "awaken", "rule_id": "final_choice_equals", "bindings": {"choice": "awaken"}},
+    {"action": "choose", "target": "seal", "rule_id": "final_choice_equals", "bindings": {"choice": "seal"}}
+  ],
+  "timed_events": [
+    {
+      "id": "city_pulse",
+      "title": "记忆索引唤醒城市脉冲",
+      "after_minutes": 3,
+      "trigger_after_clue": "C02",
+      "trigger": {"rule_id": "stability_delta_on_timer", "bindings": {"variable": "stability", "delta": -10}},
+      "public_beat": "你读取缺失记忆圆筒的索引备份时，研究站把其中的维护员体征校验请求转发给了海底城。城市立刻回传同频脉冲，一整排圆筒随之打开：里面不是居民记忆，而是不同年代的维护员在关闭同一座城市；他们都拥有与你相同的虹膜和旧伤。最后一枚圆筒正在实时记录此刻。",
+      "announcement_tease": "读取缺失圆筒会向海底城发送一次体征校验，从回应方式可以判断信标是在求救还是寻找维护密钥。",
+      "followup_options": ["核对不同年龄的维护员为何重复关闭城市", "判断实时记忆圆筒是否正在复制当前人格", "在唤醒居民与终止复制之间准备最后决定"]
+    }
+  ],
+  "endings": [
+    {
+      "id": "awaken",
+      "name": "回应海底城",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "awaken"}},
+      "public_beat": "你把城市信标接入研究站主网。黑暗海床上，街灯、穹顶和交通管道依次亮起，数千段休眠记忆同时请求回传；每一段记录都用同一个称呼迎接你：维护员。\n\n研究站终于还原了旧建造记录。四十七年前留下签名的并不是尚未出生的你，而是维护计划沿用至今的体征模板；你的虹膜、旧伤和心跳，都是打开城市的活体密钥。让居民醒来，也意味着你必须把当前记忆留给城市，成为这个延续了数十年的身份下一任保管者。\n\n第一扇居住舱门开启时，一个刚苏醒的女孩隔着海水抬头看向研究站。档案终端自动生成了最后一行：城市已恢复，维护员已归位。这一次，签名下方显示的是今天的日期。"
+    },
+    {
+      "id": "seal",
+      "name": "永久封存坐标",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "seal"}},
+      "public_beat": "你切断信标，把海底城坐标从研究站、导航浮标和返航航线中逐项抹除。远处的光没有突然熄灭，而是一条街、一座穹顶地慢慢退回黑暗，最后只剩城市中央的一点蓝光。\n\n封存程序确认了真相：旧建造者只是与你共享同一套体征模板，你并不欠这座城市一个被预先安排好的身份。代价是居民继续沉睡，你被删除的维护记忆也不会恢复；从此再没有系统能够借你的身体特征把你召回。\n\n研究站转向返航时，观察窗内侧那枚与你相同的湿手印开始变淡。你没有擦掉它，只在封存记录上写下：这里曾有人等待，但决定权不再属于一份旧档案。最后一点蓝光随即消失在深海之后。"
+    }
+  ],
+  "state_variables": {"phase": "act_1", "stability": 76, "final_choice": ""},
+  "resource_plan": [
+    {"logical_id": "main_chat", "resource_type": "chat", "temporary": true, "cleanup_action": "delete_chat"},
+    {"logical_id": "lost_archive", "resource_type": "docx", "temporary": true, "cleanup_action": "delete_document"},
+    {"logical_id": "lost_archive_permission", "resource_type": "doc_permission", "temporary": true, "cleanup_action": "revoke_document_permission"}
+  ],
+  "presentation": {
+    "scene_id": "archive_control",
+    "scene_name": "深海档案控制室",
+    "opening_speaker_id": "abyss_archive",
+    "broadcast_speaker_id": "drowned_signal",
+    "image_asset": "deep_sea_archive"
+  }
+}

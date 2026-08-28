@@ -1,0 +1,218 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "template_version": "1.0",
+  "brief_id": "echo_ship_single_v1",
+  "preset_id": "echo_ship",
+  "title": "回声号：单人失联测试",
+  "premise": "回声号在折跃后失联，舰长消失，反应堆只剩十分钟寿命。",
+  "content_scale": "standard",
+  "reality_mode": "speculative",
+  "duration_minutes": 20,
+  "player_count": 1,
+  "acts": [
+    {
+      "id": "act_1",
+      "name": "苏醒",
+      "goal": "确认回声号失联的原因，并找到第一条异常记录",
+      "entry_beat": "玩家在无人驾驶舱醒来，舰长失踪，系统只剩应急电源。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C01"}},
+      "public_options": ["确认舰长为何离开仍在运行的飞船", "核对七分钟后的日志是否真实", "追查驾驶舱里第二个呼吸信号"],
+      "private_options": ["检查导航终端里那份未登记日志", "检查生命维持系统的异常读数", "询问 ECHO 舰载系统：舰长失踪前最后操作了什么？"]
+    },
+    {
+      "id": "act_2",
+      "name": "时间裂隙",
+      "goal": "进入反应堆维护廊和导航观测舱，交叉验证未来日志、能量记录与两条航线",
+      "entry_beat": "受限日志解锁，时间戳显示它来自七分钟后。",
+      "timeout_minutes": 8,
+      "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C03"}},
+      "public_options": ["沿能量记录追查那次尚未发生的跃迁", "核对两条星路是谁提前写入导航系统", "寻找失踪舰长留下的第三种处理方案"],
+      "private_options": ["检查舰长座椅下的未登记文件", "比对观测舱里分裂的两组航线数据"]
+    },
+    {
+      "id": "act_3",
+      "name": "最后航向",
+      "goal": "在返航和改道之间做出最终选择",
+      "entry_beat": "反应堆只够支撑最后一次跃迁，导航坐标必须立即确认。",
+      "timeout_minutes": 6,
+      "exit_trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "return_or_divert"}},
+      "public_options": ["原坐标返航，拒绝让未来警告改变航线", "相信未来并改道，承担未知坐标的风险"],
+      "private_options": []
+    }
+  ],
+  "public_intro": "折跃结束了。舰长不见了，驾驶舱里只剩应急灯。",
+  "group_broadcast": "别按原坐标返航。这条消息来自七分钟后的回声号。",
+  "roles": [
+    {
+      "id": "navigator",
+      "name": "导航员",
+      "public_identity": "负责回声号航线与折跃坐标",
+      "secret": "事故前，你收到过一条来自未来自己的警告。",
+      "goal": "确认未来警告是否可信，并决定是否改变返航坐标。"
+    }
+  ],
+  "clues": [
+    {
+      "id": "C00",
+      "title": "舰长的紧急授权",
+      "content": "舰长失踪前把导航日志的最高读取权限留给了你，并要求先核验异常记录，再决定是否把它写入舰桥导航系统。",
+      "initial_owner_role": "navigator",
+      "public": false,
+      "document": {
+        "source": "回声号舰长私人授权记录",
+        "image_asset": "echo-captain-authorization-v1.png",
+        "sections": [
+          {
+            "heading": "授权内容",
+            "body": "导航员可以调取折跃前后的全部航行日志，并验证文件签名与时间戳。"
+          },
+          {
+            "heading": "行动要求",
+            "body": "发现异常日志后先完成核验；是否让它改变舰桥导航状态，由导航员根据风险自行决定。"
+          }
+        ],
+        "closing_note": "建议第一步：查看航行日志。"
+      }
+    },
+    {
+      "id": "C01",
+      "title": "来自未来的航行日志",
+      "content": "日志最后一行的时间戳比当前时间晚七分钟：不要让回声号回到原来的坐标。发送者签名与你完全一致。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "回声号导航系统自动归档",
+        "image_asset": "echo-future-log-v1.png",
+        "sections": [
+          {"heading": "接收情况", "body": "跃迁结束后，导航台收到一份没有发送路径的航行日志。文件使用了舰内密钥，校验没有发现篡改。"},
+          {"heading": "日志内容", "body": "记录要求回声号放弃原定返航坐标，并提醒导航员不要相信舰桥即将恢复的自动航线。"},
+          {"heading": "不对劲的地方", "body": "最后一次保存发生在七分钟后。日志签名与你当前使用的生物密钥完全一致。"}
+        ],
+        "closing_note": "这份日志没有说明改道后会遇到什么。"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "反应堆逆向功率记录",
+      "content": "维护记录显示，反应堆在事故前七分钟已经执行过一次尚未发生的紧急降载。指令签名属于失踪舰长。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "反应堆维护廊本地记录器",
+        "image_asset": "echo-reactor-reverse-power-v1.png",
+        "sections": [
+          {"heading": "功率异常", "body": "反应堆先于事故出现降载曲线，时间顺序与舰桥日志完全相反。"},
+          {"heading": "签名来源", "body": "紧急指令由舰长密钥签署，但舰长当时已经从监控中消失。"}
+        ],
+        "closing_note": "记录指向导航观测舱里尚未确认的第二条航线。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "分裂星路观测结果",
+      "content": "观测舱显示两条都真实存在的返航路径：原坐标会让同一段七分钟不断闭合，船体损耗和船员记忆却会在每轮保留；改道则会切断回声号原本的时间线。残余轨迹表明，另一艘回声号已经在闭环里累计了约七年。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "导航观测舱星路投影",
+        "image_asset": "echo-split-star-routes-v1.png",
+        "sections": [
+          {"heading": "原坐标路径", "body": "返航轨迹最终与七分钟前的回声号重叠。信号每次只跨越七分钟，但船体损耗和船员记忆不会归零；残余轨迹相当于约七年的重复航行。"},
+          {"heading": "改道路径", "body": "新航线避开闭环，但原时间线会从所有导航记录中消失。"}
+        ],
+        "closing_note": "必须等第二次未来回声到达后，才能确认哪条观测结果稳定。"
+      }
+    },
+    {
+      "id": "C04",
+      "title": "氧气循环里的第二组呼吸",
+      "content": "生命维持系统记录着两组呼吸节律：一组来自你，另一组来自舰长舱，却比当前时间快七分钟。每当你靠近舰长席，第二组呼吸就会停止。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "回声号生命维持系统",
+        "image_asset": "echo-second-breath-v1.png",
+        "sections": [
+          {"heading": "双重读数", "body": "舰内只识别到一名船员，氧气循环却持续记录两组不同呼吸节律。"},
+          {"heading": "时间偏移", "body": "第二组读数始终领先七分钟，并在你接近舰长席时突然归零。"}
+        ],
+        "closing_note": "舰长可能没有离舰，而是处在同一艘船的另一段时间里。"
+      }
+    },
+    {
+      "id": "C05",
+      "title": "舰长座椅下的改道草案",
+      "content": "草案列出第三条航线：关闭未来回声接收器，保持原地等待两个时间版本重新重合。方案被舰长亲手划掉，旁边写着“她不会同意再等一次”。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "舰长席离线导航草案",
+        "image_asset": "echo-detour-draft-v1.png",
+        "sections": [
+          {"heading": "第三条路线", "body": "草案没有要求返航或改道，而是建议关闭回声接收器并原地等待。"},
+          {"heading": "手写删改", "body": "舰长划掉了整套方案，只留下“她不会同意再等一次”这一句。"}
+        ],
+        "closing_note": "两种最终方案之外，舰长显然曾考虑过一次失败的第三方案。"
+      }
+    }
+  ],
+  "locations": [
+    {"id": "bridge", "name": "驾驶舱", "visual_brief": "受损驾驶舱面向断裂星轨，蓝色导航投影和琥珀应急灯照亮空座椅。", "unlock_clue": "C01"},
+    {"id": "reactor_gallery", "name": "反应堆维护廊", "visual_brief": "狭长维护廊环绕密封反应堆，冷蓝能量柱与湿润金属栈道延伸进黑暗。", "unlock_clue": "C02"},
+    {"id": "navigation_observatory", "name": "导航观测舱", "visual_brief": "圆形观测舱面对分裂星路，两条发光航线映在空置导航台上。", "unlock_clue": "C03"}
+  ],
+  "actions": [
+    {"action": "investigate", "target": "flight_log", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C01", "requires_phase": "act_1", "player_label": "检查导航终端里那份未登记日志"}},
+    {"action": "investigate", "target": "second_breath", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C04", "requires_phase": "act_1", "player_label": "检查生命维持系统的异常读数"}},
+    {"action": "enter", "target": "bridge", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "enter", "target": "reactor_gallery", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "investigate", "target": "reactor_power_trace", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C02", "requires_clue": "C01", "requires_scene": "reactor_gallery", "requires_phase": "act_2", "player_label": "核对反应堆事故前后的功率记录"}},
+    {"action": "investigate", "target": "captain_diversion_draft", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C05", "requires_clue": "C01", "requires_phase": "act_2", "player_label": "检查舰长座椅下的未登记文件"}},
+    {"action": "enter", "target": "navigation_observatory", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C02"}},
+    {"action": "investigate", "target": "split_star_route", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C03", "requires_clue": "C02", "requires_scene": "navigation_observatory", "requires_phase": "act_2", "player_label": "比对观测舱里分裂的两组航线数据"}},
+    {"action": "commit", "target": "c01", "rule_id": "clue_committed", "bindings": {"clue_id": "C01", "player_label": "将未来日志写入舰桥导航系统"}},
+    {"action": "commit", "target": "c03", "rule_id": "clue_committed", "bindings": {"clue_id": "C03", "player_label": "锁定分裂星路观测结果"}},
+    {"action": "choose", "target": "return", "rule_id": "final_choice_equals", "bindings": {"choice": "return"}},
+    {"action": "choose", "target": "divert", "rule_id": "final_choice_equals", "bindings": {"choice": "divert"}}
+  ],
+  "timed_events": [
+    {
+      "id": "future_echo",
+      "title": "反应堆波形唤回未来回声",
+      "after_minutes": 3,
+      "trigger_after_clue": "C02",
+      "trigger": {"rule_id": "stability_delta_on_timer", "bindings": {"variable": "stability", "delta": -11}},
+      "public_beat": "你核对反应堆逆向功率记录后，系统用那段尚未发生的降载波形反向追踪信号源。第二次未来回声随即接入：这次不是日志，而是正在说话的你。未来的你要求立刻切断信号；背景里，失踪舰长正在倒数同一次跃迁。两条航线不是两个预测，而是两艘回声号正在争夺同一个现在。",
+      "announcement_tease": "反应堆记录中的逆向波形可以反向定位未来信号，从而验证两条航线是预测还是另一艘回声号的坐标。",
+      "followup_options": ["判断未来的自己为什么要求切断信号", "确认失踪舰长位于哪一个时间版本", "在返航与改道前重新评估第三种等待方案"]
+    }
+  ],
+  "endings": [
+    {
+      "id": "return",
+      "name": "原坐标返航",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "return"}},
+      "public_beat": "你锁定原坐标，回声号穿过最后一次折跃。星光恢复时，返航点已经停着另一艘回声号；它的舰体老化了七年，却用与你完全相同的导航密钥发来靠泊请求。\n\n失踪舰长就在那艘船上。对他而言，你们在事故后消失了七年；那份未来日志，是另一艘回声号反复向闭环内发送的求救。两艘船无法同时离开同一坐标，你选择让导航系统合并航行记录，也接受另一段七年记忆从此进入自己的身份。\n\n合并完成后，舷窗外只剩一艘回声号。舰长站在门口，像昨天一样叫出你的名字；而你记得他在七年间说过的每一句告别。导航日志的最后一行终于不再领先七分钟：原坐标确认，我们回家。"
+    },
+    {
+      "id": "divert",
+      "name": "相信未来并改道",
+      "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "divert"}},
+      "public_beat": "你放弃返航坐标，把反应堆剩余能量全部压进那条陌生星路。跃迁开始前，未来的回声号再次接通；背景里的舰长停止倒数，只说了一句：这次别回头。\n\n改道切断了时间闭环，也切断了你与另一艘回声号的联系。未来警告因此被证明可信，但发送警告的那段时间线从导航图上彻底消失；你救下了现在这艘船，却再也无法确认失踪舰长是否随另一个版本抵达终点。\n\n新的恒星在舷窗前升起，驾驶舱里第二组呼吸信号终于归零。通讯关闭前，系统收到一条没有时间戳的短讯，签名仍是你自己：我等了七年，终于等到你听见。"
+    }
+  ],
+  "state_variables": {"phase": "act_1", "stability": 72, "final_choice": ""},
+  "resource_plan": [
+    {"logical_id": "main_chat", "resource_type": "chat", "temporary": true, "cleanup_action": "delete_chat"},
+    {"logical_id": "future_log", "resource_type": "docx", "temporary": true, "cleanup_action": "delete_document"},
+    {"logical_id": "future_log_permission", "resource_type": "doc_permission", "temporary": true, "cleanup_action": "revoke_document_permission"}
+  ],
+  "presentation": {
+    "scene_id": "bridge",
+    "scene_name": "驾驶舱",
+    "opening_speaker_id": "echo_system",
+    "broadcast_speaker_id": "future_signal",
+    "image_asset": "echo_ship"
+  }
+}

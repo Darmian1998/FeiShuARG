@@ -1,0 +1,21 @@
+{
+  "brief_id": "snow_cable_car_single_v1",
+  "template_id": "three_act_mystery_v1",
+  "preset_id": "snow_cable_car",
+  "theme": "雪山最后一班缆车",
+  "hook": "暴雪封山后，最后一节空缆车停在半空，停运十年的山顶站却发来求救，载重记录里还出现了十七分钟后的调度员",
+  "player_count": 1,
+  "content_scale": "standard",
+  "reality_mode": "supernatural",
+  "tone": ["雪山冒险", "时间悬疑"],
+  "special_twist": "六条登车记录由十年前失踪的五名乘客和一个周期后的调度员回声组成",
+  "player_identity": "雪山缆车夜班调度员",
+  "player_goal": "查明空车厢、五名旧乘客与自己的未来回声如何进入同一趟末班车，并决定是否完成救援",
+  "core_conflict": "重启线路能把五名乘客从十年前接回，却要求调度员的未来回声成为第六名登车者；切断线路可以阻止重叠扩散，却会把五个人永久留在停运之夜",
+  "world_rules": ["暴雪期间，十年前没有完成的末班车会每隔十七分钟与今晚重叠一次", "声音、记录、霜痕和小件物品可以随重叠出现，但载人的车厢只有一次完整往返机会", "五名旧乘客始终占据前五条记录，第六条记录属于一个周期后的当班调度员"],
+  "failure_consequence": "最后一次完整重叠结束后，五名乘客将永远留在停运之夜；若线路仍未切断，异常会继续侵入山下站",
+  "final_choice": "重启索道接回五名末班乘客，或者永久切断山顶线路",
+  "forbidden_topics": ["真实灾难", "血腥", "极端恐惧"],
+  "image_enabled": true,
+  "voice_enabled": true
+}

@@ -1,0 +1,1 @@
+"""FeishuARG MVP service."""

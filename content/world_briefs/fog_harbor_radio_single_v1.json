@@ -1,0 +1,21 @@
+{
+  "brief_id": "fog_harbor_radio_single_v1",
+  "template_id": "three_act_mystery_v1",
+  "preset_id": "fog_harbor_radio",
+  "theme": "雾港午夜电台",
+  "hook": "来自明晚的听众打进直播间，并预告一宗尚未发生的失踪案",
+  "player_count": 1,
+  "content_scale": "standard",
+  "reality_mode": "supernatural",
+  "tone": ["都市奇谈", "广播悬疑"],
+  "special_twist": "来电者知道主持人从未公开的童年记忆",
+  "player_identity": "雾港电台夜班主持人",
+  "player_goal": "核实来电内容并决定是否公开警告",
+  "core_conflict": "公开警告可以让全城及时避险，却会让玩家必须在明晚完成同一通回拨；切断回路则只能依靠无法证明来源的普通救援",
+  "world_rules": ["浓雾期间应急天线只会把声音和录音时间戳精确反射到二十四小时前", "人物、磁带和其他实体不能穿过声音回路；今晚出现的录音和名单只能由本地设备根据未来声音写入", "公开广播会闭合回路，切断频段会让明晚来电消失"],
+  "failure_consequence": "仓库安全继电器在明晚午夜失效，受困者会从港务记录中失去联系",
+  "final_choice": "公开警告或者封存来电",
+  "forbidden_topics": ["血腥", "现实隐私", "恶意惊吓"],
+  "image_enabled": true,
+  "voice_enabled": true
+}

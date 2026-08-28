@@ -1,0 +1,21 @@
+{
+  "brief_id": "deep_sea_archive_single_v1",
+  "template_id": "three_act_mystery_v1",
+  "preset_id": "deep_sea_archive",
+  "theme": "深海失落档案",
+  "hook": "研究站外出现发光海底城，档案库同时收到一份来自城内的求救记录",
+  "player_count": 1,
+  "content_scale": "standard",
+  "reality_mode": "speculative",
+  "tone": ["深海科幻", "遗迹探索"],
+  "special_twist": "档案记录显示玩家曾经参与建造这座城市",
+  "player_identity": "深海研究站档案员",
+  "player_goal": "查明海底城来历并决定是否建立连接",
+  "core_conflict": "求救记录可能来自幸存者，也可能是城市诱导研究站开启封锁",
+  "world_rules": ["研究站只能进行一次深海连接", "读取档案会唤醒对应城市区域", "海底城用可继承的维护员生物模板与记忆圆筒传递权限；观察窗的智能维护膜可以按模板在内侧复现接触痕迹"],
+  "failure_consequence": "研究站坐标被海底城永久覆盖",
+  "final_choice": "唤醒海底城或者永久封存坐标",
+  "forbidden_topics": ["深海恐惧", "血腥", "现实灾难"],
+  "image_enabled": true,
+  "voice_enabled": true
+}

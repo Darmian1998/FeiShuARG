@@ -1,0 +1,73 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "version": "1.0",
+  "name": "三幕式轻悬疑",
+  "player_min": 2,
+  "player_max": 6,
+  "content_scale_options": ["short", "standard", "long"],
+  "duration_options": [15, 20, 25, 30],
+  "acts": [
+    {"id": "act_1", "name": "异常出现", "purpose": "建立共同危机，并让玩家获得第一条可行动线索"},
+    {"id": "act_2", "name": "秘密碰撞", "purpose": "通过受限线索和场景变化制造不对称信息"},
+    {"id": "act_3", "name": "共同决策", "purpose": "要求玩家基于已公开证据做出最终选择"}
+  ],
+  "allowed_actions": ["investigate", "enter", "reveal", "commit", "choose"],
+  "allowed_rules": [
+    "clue_revealed",
+    "clue_committed",
+    "timeout_elapsed",
+    "investigate_unlocks_clue",
+    "enter_requires_clue",
+    "stability_delta_on_timer",
+    "final_choice_equals"
+  ],
+  "state_schema": {
+    "phase": {"type": "string"},
+    "stability": {"type": "integer", "minimum": 0, "maximum": 100},
+    "final_choice": {"type": "string"}
+  },
+  "required_resource_types": ["chat", "docx", "doc_permission"],
+  "resource_cleanup_actions": {
+    "chat": "delete_chat",
+    "docx": "delete_document",
+    "doc_permission": "revoke_document_permission"
+  },
+  "free_creation_limits": {
+    "required_clue_ids": ["C00", "C01", "C02", "C03"],
+    "optional_clue_ids": ["C04", "C05"],
+    "short": {
+      "min_scene_count": 3,
+      "max_scene_count": 3,
+      "min_clue_count": 4,
+      "max_clue_count": 4,
+      "min_timed_event_count": 1,
+      "max_timed_event_count": 1,
+      "min_ending_count": 2,
+      "max_ending_count": 2
+    },
+    "standard": {
+      "min_scene_count": 4,
+      "max_scene_count": 4,
+      "min_clue_count": 4,
+      "max_clue_count": 5,
+      "min_timed_event_count": 1,
+      "max_timed_event_count": 1,
+      "min_ending_count": 2,
+      "max_ending_count": 2
+    },
+    "long": {
+      "min_scene_count": 5,
+      "max_scene_count": 5,
+      "min_clue_count": 5,
+      "max_clue_count": 6,
+      "min_timed_event_count": 1,
+      "max_timed_event_count": 1,
+      "min_ending_count": 2,
+      "max_ending_count": 3
+    },
+    "generated_scene_image_limit": 5,
+    "generated_clue_image_limit": 6,
+    "max_player_label_chars": 48,
+    "max_option_chars": 80
+  }
+}

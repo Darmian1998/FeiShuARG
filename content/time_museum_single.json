@@ -1,0 +1,161 @@
+{
+  "template_id": "three_act_mystery_v1",
+  "template_version": "1.0",
+  "brief_id": "time_museum_single_v1",
+  "preset_id": "time_museum",
+  "title": "时间博物馆闭馆后",
+  "premise": "午夜闭馆后，不同时代的展厅同时亮起，中央校准器提前打印出本次零点校准的历史预演结果。",
+  "content_scale": "standard",
+  "reality_mode": "supernatural",
+  "duration_minutes": 20,
+  "image_enabled": true,
+  "player_count": 1,
+  "acts": [
+    {"id": "act_1", "name": "展品醒来", "goal": "确认时间错位并找到第一件异常展品", "entry_beat": "闭馆铃响过后，所有展厅时钟同时倒走，中央怀表展柜自行打开。", "timeout_minutes": 6, "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C01"}}, "public_options": ["确认中央怀表为何逆行", "询问闭馆系统哪座展厅先于闭馆铃亮起", "检查大厅里不属于今晚的访客痕迹"], "private_options": ["检查中央校准器刚打印的预演记录", "检查中央展柜多出的一道投影", "询问闭馆系统：第一处异常从哪里开始？"]},
+    {"id": "act_2", "name": "被删去的历史", "goal": "进入钟表修复室和未开放展厅，核对修复痕迹与被删除的访客记录", "entry_beat": "校准预演显示：如果今晚按原流程修复怀表，博物馆会从城市历史中消失；确认栏却已经绑定了你的签名。", "timeout_minutes": 8, "exit_trigger": {"rule_id": "clue_committed", "bindings": {"clue_id": "C03"}}, "public_options": ["追查是谁反复修复中央怀表", "确认被城市遗忘的访客是否真实存在", "核对馆长授权账号为何总在夜班员签字后批准重置"], "private_options": ["核对馆长办公室终端的异常授权", "检查未开放展厅留下的访客记录"]},
+    {"id": "act_3", "name": "保留哪段历史", "goal": "决定修复原时间线还是保留被抹去的分支", "entry_beat": "中央校准器只能再启动一次，两个版本的博物馆同时出现在大厅。", "timeout_minutes": 6, "exit_trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "restore_or_keep"}}, "public_options": ["修复原时间线，让城市恢复熟悉的历史", "保留失落历史，让被抹去的人重新出现"], "private_options": []}
+  ],
+  "public_intro": "闭馆后的博物馆重新亮起。所有时钟正在倒走，中央展柜里只剩一枚破损怀表。",
+  "group_broadcast": "闭馆系统读出校准预演中的警告：不要修好那枚怀表。按原流程继续，被删除的历史会再次消失。",
+  "roles": [
+    {"id": "night_keeper", "name": "夜间管理员", "public_identity": "负责闭馆巡查和中央时间校准器", "secret": "你还没有确认本次校准，预演记录却已经绑定了你的签名。", "goal": "查清时间错位原因，并决定哪段历史应该留下。"}
+  ],
+  "clues": [
+    {
+      "id": "C00",
+      "title": "夜班异常检查单",
+      "content": "闭馆前的检查单要求你独自核对中央怀表和交接簿。校准器生成的历史预演只能作为预测，必须先验证，再决定是否让它成为正式校准结果。",
+      "initial_owner_role": "night_keeper",
+      "public": false,
+      "document": {
+        "source": "时间博物馆夜班管理制度",
+        "image_asset": "time-night-checklist-v1.png",
+        "sections": [
+          {
+            "heading": "检查范围",
+            "body": "夜班管理员需要核对中央怀表、闭馆交接簿和所有时间异常记录。"
+          },
+          {
+            "heading": "处理原则",
+            "body": "异常记录先由夜班管理员验证；提交给中央校准器后可能改变整座城市的历史。"
+          }
+        ],
+        "closing_note": "建议第一步：查看损坏怀表对应的零点校准预演。"
+      }
+    },
+    {
+      "id": "C01",
+      "title": "零点校准预演记录",
+      "content": "中央校准器根据当前状态生成了一次零点后的历史预演：如果修复怀表，博物馆会从城市历史中删除。你尚未确认，记录却已经绑定了你的签名。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "中央时间校准器预演终端",
+        "image_asset": "time-closing-record-v1.png",
+        "sections": [
+          {"heading": "记录来历", "body": "这不是从未来送回的文件，而是中央校准器根据当前状态打印的零点后历史预演。玩家行动改变后，预演内容也会更新。"},
+          {"heading": "预演结果", "body": "系统预测：如果夜班管理员在零点前修复中央怀表，博物馆及相关访客会从城市档案中被删除。"},
+          {"heading": "不对劲的地方", "body": "你尚未确认本次校准，记录的确认栏却已经绑定了你的签名，像是同一流程此前执行过。"}
+        ],
+        "closing_note": "怀表表盘已经裂开，但秒针仍在倒着走。"
+      }
+    },
+    {
+      "id": "C02",
+      "title": "重复修复的齿轮痕迹",
+      "content": "修复台上的齿轮带有五次拆装痕迹，每次都对应一条不同的城市历史。你已经尝试修复过怀表，只是没有保留记忆。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "钟表修复室工序记录",
+        "image_asset": "time-repaired-gears-v1.png",
+        "sections": [
+          {"heading": "拆装次数", "body": "同一组齿轮留下五套互不重叠的工具痕迹，日期却都写着今晚。"},
+          {"heading": "历史对应", "body": "每套痕迹旁的校准编号，都对应一版已经从城市档案中消失的博物馆历史。"}
+        ],
+        "closing_note": "最后一次校准编号出现在未开放展厅的访客册上。"
+      }
+    },
+    {
+      "id": "C03",
+      "title": "未开放展厅访客册",
+      "content": "访客册记录了那些被原时间线删除的人。保留展厅会让他们重新被城市记住，修复怀表则会再次抹去这些名字。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "未开放展厅访客登记台",
+        "image_asset": "time-visitor-ledger-v1.png",
+        "sections": [
+          {"heading": "消失的访客", "body": "名单上的人没有死亡记录，却也不存在于任何当前城市档案。"},
+          {"heading": "两种后果", "body": "保留展厅会让这些人重新进入历史；修复怀表则恢复熟悉的城市，但名单会再次变空。"}
+        ],
+        "closing_note": "必须等零点预演结束，才能确认这份名单属于哪条时间线。"
+      }
+    },
+    {
+      "id": "C04",
+      "title": "中央展柜的第二道影子",
+      "content": "中央展柜在同一盏灯下投出两道方向相反的影子。多出的那一道会在校准器运行预演时指向未开放展厅，像是另一段历史正被投影到玻璃后。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "中央展柜夜间光学记录",
+        "image_asset": "time-second-shadow-v1.png",
+        "sections": [
+          {"heading": "异常投影", "body": "展柜只有一处光源，却留下两道人形轮廓；第二道影子比你的动作慢半秒。"},
+          {"heading": "指向位置", "body": "每当闭馆系统运行零点预演，第二道影子都会转向尚未开放的展厅。"}
+        ],
+        "closing_note": "你可以先把预演记录提交给校准器推进世界，也可以继续追问闭馆系统这道影子属于哪段历史。"
+      }
+    },
+    {
+      "id": "C05",
+      "title": "馆长办公室的异常授权记录",
+      "content": "馆长本人十八年前已经离任，但办公室终端仍保留一个自动授权账号。过去五次时间重置都在你签署闭馆记录后一分钟获批，说明批准来自校准流程，并非人工操作。",
+      "initial_owner_role": null,
+      "public": false,
+      "document": {
+        "source": "馆长办公室值班终端",
+        "image_asset": "time-director-authorization-v1.png",
+        "sections": [
+          {"heading": "账号仍在运行", "body": "馆长本人十八年前已经离任，办公室终端的自动授权账号却从未停用。"},
+          {"heading": "固定延迟", "body": "每次重置都在夜班员签字后一分钟自动获批，没有人工登录记录。"}
+        ],
+        "closing_note": "这不是人工留言，而是一段把你的签字当作启动条件的自动流程。"
+      }
+    }
+  ],
+  "locations": [
+    {"id": "chronology_hall", "name": "时间陈列大厅", "visual_brief": "午夜蓝大厅悬挂无数时钟，中央怀表展柜散发黄铜金光，拱门通往不同时代。", "unlock_clue": "C01"},
+    {"id": "restoration_workshop", "name": "钟表修复室", "visual_brief": "深色木质工作台铺满黄铜齿轮和拆开的怀表，玻璃罩中未完成机芯持续发光。", "unlock_clue": "C02"},
+    {"id": "future_gallery", "name": "未开放展厅", "visual_brief": "空展柜沿长廊排列，密封黄铜门和拱窗通向不同城市，一座空展台提前投下影子。", "unlock_clue": "C03"}
+  ],
+  "actions": [
+    {"action": "investigate", "target": "broken_watch", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C01", "requires_phase": "act_1", "player_label": "检查中央校准器刚打印的预演记录"}},
+    {"action": "investigate", "target": "second_display_shadow", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C04", "requires_phase": "act_1", "player_label": "检查中央展柜多出的一道投影"}},
+    {"action": "enter", "target": "chronology_hall", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "enter", "target": "restoration_workshop", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C01"}},
+    {"action": "investigate", "target": "repaired_gear_marks", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C02", "requires_clue": "C01", "requires_scene": "restoration_workshop", "requires_phase": "act_2", "player_label": "检查修复台上重复出现的拆装痕迹"}},
+    {"action": "investigate", "target": "curator_absence_roster", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C05", "requires_clue": "C01", "requires_phase": "act_2", "player_label": "核对馆长办公室终端的异常授权"}},
+    {"action": "enter", "target": "future_gallery", "rule_id": "enter_requires_clue", "bindings": {"clue_id": "C02"}},
+    {"action": "investigate", "target": "deleted_visitor_book", "rule_id": "investigate_unlocks_clue", "bindings": {"clue_id": "C03", "requires_clue": "C02", "requires_scene": "future_gallery", "requires_phase": "act_2", "player_label": "检查未开放展厅留下的访客记录"}},
+    {"action": "commit", "target": "c01", "rule_id": "clue_committed", "bindings": {"clue_id": "C01", "player_label": "把零点预演记录提交给中央校准器"}},
+    {"action": "commit", "target": "c03", "rule_id": "clue_committed", "bindings": {"clue_id": "C03", "player_label": "把访客册装入时间校准器"}},
+    {"action": "choose", "target": "restore", "rule_id": "final_choice_equals", "bindings": {"choice": "restore"}},
+    {"action": "choose", "target": "keep", "rule_id": "final_choice_equals", "bindings": {"choice": "keep"}}
+  ],
+  "timed_events": [
+    {"id": "midnight_reset", "title": "齿轮痕迹启动历史预演", "after_minutes": 3, "trigger_after_clue": "C02", "trigger": {"rule_id": "stability_delta_on_timer", "bindings": {"variable": "stability", "delta": -9}}, "public_beat": "你把五套齿轮拆装痕迹录入中央校准器，系统误将它们识别为五份待恢复的历史版本，零点预演因此提前启动。五扇展厅门后同时出现不同时代的城市，每段历史影像里都有同一个孩子问你为什么又把他们忘掉；中央怀表则从倒走变成停住，说明这次预演没有按原流程完成。", "announcement_tease": "将重复修复痕迹交给校准器，会让五个历史版本同时进入预演，从中可以判断哪一版留下了真实访客。", "followup_options": ["判断五座城市中哪一座留下了真实访客痕迹", "核对自动授权程序是否在诱导你重复同一次重置", "准备在保留熟悉历史与找回失踪者之间作出选择"]}
+  ],
+  "endings": [
+    {"id": "restore", "name": "修复原时间线", "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "restore"}}, "public_beat": "你把最后一枚齿轮装回中央怀表。倒走的秒针越过零点，五扇展厅门依次闭合；城市熟悉的街道、馆藏和人名重新成为唯一版本，校准器上的异常预演全部归零。\n\n自动授权程序被解除，你的签名不再能够单独启动下一次重置。代价同样明确：未开放展厅里的访客再次从城市记录中消失，只有你记得他们曾经站在门后，等待有人承认那段历史真实存在。\n\n清晨开馆前，你在空白访客册中夹进一张旧门票。票面印着那座已经不存在的展厅，背面是孩子歪斜的一句话：谢谢你记得。大厅时钟恢复正行，而你把门票留在了不会被校准器读取的位置。"},
+    {"id": "keep", "name": "保留失落历史", "trigger": {"rule_id": "final_choice_equals", "bindings": {"choice": "keep"}}, "public_beat": "你没有修复怀表，而是把未开放展厅的访客册装入校准器，关闭馆长账号的自动授权。零点到来时，预演中的失落历史覆盖了空白档案；原本密封的第五扇门第一次真正打开。\n\n访客册上的人重新进入城市记忆，代价是熟悉的历史被改写。你的夜班任职记录随旧时间线一起消失，只有你保留着两种版本的记忆；那枚提前绑定的签名也失去效力，再没有程序能够替你决定哪段历史应该存在。\n\n开馆铃响后，昨夜影像里的孩子牵着家人走进大厅，把一张有效门票递给你。她看了看已经停住的怀表，说：这次你没有忘记。阳光穿过新展厅，第二道影子终于和你重合。"}
+  ],
+  "state_variables": {"phase": "act_1", "stability": 78, "final_choice": ""},
+  "resource_plan": [
+    {"logical_id": "main_chat", "resource_type": "chat", "temporary": true, "cleanup_action": "delete_chat"},
+    {"logical_id": "calibration_preview", "resource_type": "docx", "temporary": true, "cleanup_action": "delete_document"},
+    {"logical_id": "calibration_preview_permission", "resource_type": "doc_permission", "temporary": true, "cleanup_action": "revoke_document_permission"}
+  ],
+  "presentation": {"scene_id": "chronology_hall", "scene_name": "时间陈列大厅", "opening_speaker_id": "museum_clock", "broadcast_speaker_id": "museum_clock", "image_asset": "time_museum"}
+}
