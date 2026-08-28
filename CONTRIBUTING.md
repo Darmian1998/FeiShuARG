@@ -8,7 +8,7 @@
 
 ## Local setup
 
-1. Create a Python 3.12 virtual environment.
+1. Create a Python 3.11 or newer virtual environment. Python 3.12 is recommended.
 2. Install `requirements.txt`.
 3. Copy `.env.example` to `.env.local` and fill in local credentials.
 4. Run `python -m unittest discover -s tests` before opening a pull request.
