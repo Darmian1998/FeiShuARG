@@ -25,6 +25,15 @@ class PrivateTurnResult:
     private_followup_cards: tuple[dict, ...] = ()
     group_followup_cards: tuple[dict, ...] = ()
 
+    @property
+    def result_card_after_followups(self) -> bool:
+        """Whether the result card must be sent after scene/clue follow-ups."""
+        return self.card is not None and self.intent in {
+            "scene_transition",
+            "clue_unlocked",
+            "clue_revealed",
+        }
+
 
 class PrivateTurnOrchestrator:
     """Plan and execute deterministic gameplay actions before narrative fallback."""

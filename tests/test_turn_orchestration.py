@@ -6,7 +6,10 @@ from types import SimpleNamespace
 
 from src.application.creation import WorldCreationService
 from src.application.creation_turn_orchestrator import CreationTurnOrchestrator
-from src.application.private_turn_orchestrator import PrivateTurnOrchestrator
+from src.application.private_turn_orchestrator import (
+    PrivateTurnOrchestrator,
+    PrivateTurnResult,
+)
 from src.application.turn_plan import TurnActionKind
 from src.application.turn_plan import plan_lifecycle_actions
 from src.commands import LifecycleRequest
@@ -53,6 +56,23 @@ class WrongAvailableActionParser:
 
 
 class TurnOrchestrationTests(unittest.TestCase):
+    def test_scene_and_clue_results_are_appended_after_followup_messages(self) -> None:
+        for intent in ("scene_transition", "clue_unlocked", "clue_revealed"):
+            with self.subTest(intent=intent):
+                result = PrivateTurnResult(
+                    handled=True,
+                    card={"tag": "markdown"},
+                    intent=intent,
+                )
+                self.assertTrue(result.result_card_after_followups)
+
+        ordinary = PrivateTurnResult(
+            handled=True,
+            card={"tag": "markdown"},
+            intent="clue_committed",
+        )
+        self.assertFalse(ordinary.result_card_after_followups)
+
     def test_lifecycle_multi_action_uses_the_same_action_plan(self) -> None:
         plan = plan_lifecycle_actions(
             LifecycleRequest(

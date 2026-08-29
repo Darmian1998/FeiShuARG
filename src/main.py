@@ -1088,8 +1088,19 @@ def run() -> None:
                 from .application.voice_delivery import VoiceDeliveryService
 
                 final_text = turn.text or turn.memory_text or "行动已经完成。"
-                if turn.card is not None:
+                append_result_card = turn.result_card_after_followups
+                if turn.card is not None and not append_result_card:
                     worker_gateway.update_card(card_message_id, turn.card)
+                elif append_result_card:
+                    worker_gateway.update_progress_card(
+                        card_message_id,
+                        (
+                            "你已经抵达新的场景，下面是现场与接下来的行动。"
+                            if turn.intent == "scene_transition"
+                            else "调查已经完成，下面是新发现的线索与下一步。"
+                        ),
+                        streaming=False,
+                    )
                 else:
                     worker_gateway.update_progress_card(
                         card_message_id,
@@ -1133,6 +1144,12 @@ def run() -> None:
                                 card_message_id=followup_message_id,
                                 card=followup_card,
                             )
+                if append_result_card:
+                    worker_gateway.send_card(
+                        "chat_id" if single_group_chat_id else "open_id",
+                        single_group_chat_id or open_id,
+                        turn.card,
+                    )
                 worker_store.append_dialog_turn(
                     settings.app_id,
                     open_id,
