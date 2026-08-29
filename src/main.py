@@ -3104,6 +3104,27 @@ def run() -> None:
             deploy_ready_world(message.message_id, sender)
             return
 
+        pending = turn_context.pending if turn_context is not None else None
+        if (
+            message.message_type == "text"
+            and pending
+            and pending["interaction_type"] == "template_selection"
+        ):
+            creation_turn = CreationTurnOrchestrator(
+                settings,
+                store,
+            ).continue_pending(sender, text, pending)
+            if creation_turn.handled:
+                if creation_turn.deploy_requested:
+                    deploy_ready_world(message.message_id, sender)
+                elif creation_turn.reply is not None:
+                    reply_creation_result(
+                        message.message_id,
+                        sender,
+                        creation_turn.reply,
+                    )
+                return
+
         template_entry = (
             parse_template_entry_request(text)
             if message.message_type == "text"
@@ -3156,12 +3177,10 @@ def run() -> None:
             )
             return
 
-        pending = turn_context.pending if turn_context is not None else None
         if (
             message.message_type == "text"
             and pending
-            and pending["interaction_type"]
-            in {"template_selection", "free_description_input"}
+            and pending["interaction_type"] == "free_description_input"
         ):
             creation_turn = CreationTurnOrchestrator(
                 settings,

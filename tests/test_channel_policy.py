@@ -36,6 +36,15 @@ class ChannelPolicyTests(unittest.TestCase):
         self.assertLess(guard, lifecycle)
         self.assertLess(guard, template)
 
+    def test_pending_template_choice_runs_before_global_template_entry(self) -> None:
+        source = (ROOT / "src" / "main.py").read_text(encoding="utf-8")
+        pending_choice = source.index(
+            'pending["interaction_type"] == "template_selection"'
+        )
+        global_entry = source.index("template_entry = (", pending_choice)
+
+        self.assertLess(pending_choice, global_entry)
+
 
 if __name__ == "__main__":
     unittest.main()

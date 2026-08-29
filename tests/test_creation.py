@@ -1458,6 +1458,8 @@ class CreationTests(unittest.TestCase):
             ("我想选择第4个", "time_museum"),
             ("麻烦选择第4个", "time_museum"),
             ("那我就选第4个吧", "time_museum"),
+            ("我想玩第一个模板", "echo_ship"),
+            ("我想玩第1个模板", "echo_ship"),
             ("4，可以开始了，不用确认", "time_museum"),
             ("2可开始了", "fog_harbor_radio"),
             ("3能开始", "deep_sea_archive"),
