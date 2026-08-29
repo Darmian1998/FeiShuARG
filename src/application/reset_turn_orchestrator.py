@@ -131,4 +131,6 @@ class ResetTurnOrchestrator:
             return "只有本局发起人或系统管理员可以重置整个游戏。"
         if requested_scope == ResetScope.GAME:
             return "你当前没有正在进行、可以结束并清理的游戏。"
+        if requested_scope == ResetScope.ALL_GAMES:
+            return "你当前没有可以批量清理的游戏或创建记录。"
         return "这个重置范围不适用于当前阶段。"

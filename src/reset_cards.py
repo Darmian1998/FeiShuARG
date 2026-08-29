@@ -36,6 +36,10 @@ _SCOPE_COPY: dict[ResetScope, tuple[str, str]] = {
         "结束并清理，不重新开始",
         "结束当前游戏并清理临时群、文档和权限；完成后停在大厅。",
     ),
+    ResetScope.ALL_GAMES: (
+        "清理所有游戏",
+        "结束并清理你创建的所有游戏、临时群、文档和权限；完成后停在大厅。",
+    ),
     ResetScope.RESTART: (
         "用同一世界重新开始",
         "清理当前资源，沿用当前内容量和设定，直接创建一个新开场。",
@@ -247,6 +251,7 @@ def build_reset_confirmation_card(
         ResetScope.STORY: "要重新整理这个故事吗？",
         ResetScope.DRAFT: "要放弃这次创建吗？",
         ResetScope.GAME: "要结束并清理这一局吗？",
+        ResetScope.ALL_GAMES: "要结束并清理所有游戏吗？",
         ResetScope.RESTART: "要用同一个世界重新开始吗？",
         ResetScope.RECONFIGURE: "要保留世界并重新选择内容量吗？",
     }.get(scope, f"要{title}吗？")
@@ -254,6 +259,7 @@ def build_reset_confirmation_card(
         ResetScope.STORY: "重新整理",
         ResetScope.DRAFT: "放弃创建",
         ResetScope.GAME: "结束并清理",
+        ResetScope.ALL_GAMES: "全部清理",
         ResetScope.RESTART: "重新开始",
         ResetScope.RECONFIGURE: "重新选择",
     }.get(scope, "确认")
@@ -261,6 +267,7 @@ def build_reset_confirmation_card(
         ResetScope.STORY: "保留故事",
         ResetScope.DRAFT: "继续创建",
         ResetScope.GAME: "继续游戏",
+        ResetScope.ALL_GAMES: "先不重置",
         ResetScope.RESTART: "继续当前局",
         ResetScope.RECONFIGURE: "继续当前局",
     }.get(scope, "先不重置")
@@ -269,6 +276,10 @@ def build_reset_confirmation_card(
         ResetScope.DRAFT: "我会取消当前草稿和尚未完成的输入。",
         ResetScope.GAME: (
             "我会取消未完成的草稿；如果游戏已经开始，还会收好临时群、"
+            "线索文档和权限。"
+        ),
+        ResetScope.ALL_GAMES: (
+            "我会取消未完成的草稿，并收好你创建过的所有游戏的临时群、"
             "线索文档和权限。"
         ),
         ResetScope.RESTART: (
@@ -284,7 +295,7 @@ def build_reset_confirmation_card(
         "tag": "button",
         "type": (
             CARD_BUTTON_DANGER
-            if scope in {ResetScope.GAME, ResetScope.DRAFT}
+            if scope in {ResetScope.GAME, ResetScope.ALL_GAMES, ResetScope.DRAFT}
             else CARD_BUTTON_OUTLINE
         ),
         "name": RESET_CONFIRM_ACTION,
@@ -313,7 +324,11 @@ def build_reset_confirmation_card(
     return {
         "config": {"wide_screen_mode": True, "update_multi": False},
         "header": {
-            "template": "red" if scope in {ResetScope.GAME, ResetScope.DRAFT} else "yellow",
+            "template": (
+                "red"
+                if scope in {ResetScope.GAME, ResetScope.ALL_GAMES, ResetScope.DRAFT}
+                else "yellow"
+            ),
             "title": {"tag": "plain_text", "content": question},
         },
         "elements": [

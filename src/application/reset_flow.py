@@ -18,6 +18,7 @@ class ResetScope(str, Enum):
     RESTART = "restart"
     RECONFIGURE = "reconfigure"
     CONVERSATION = "conversation"
+    ALL_GAMES = "all_games"
     UNCLEAR = "unclear"
 
 
@@ -43,6 +44,7 @@ class ResetFlowContext:
     is_session_owner: bool
     is_admin: bool
     reconfigurable_session_id: str | None = None
+    owned_session_count: int = 0
 
     @property
     def has_story_editor(self) -> bool:
@@ -124,8 +126,6 @@ def parse_reset_intent(text: str) -> ResetIntent | None:
                 "全部内容",
                 "所有游戏",
                 "全部游戏",
-                "整个游戏",
-                "整个流程",
                 "一切",
                 "所有都",
                 "全部都",
@@ -133,7 +133,7 @@ def parse_reset_intent(text: str) -> ResetIntent | None:
         )
     )
     if total_reset_requested:
-        return result(ResetScope.GAME)
+        return result(ResetScope.ALL_GAMES)
 
     if is_restart_game_request(text) or any(
         marker in normalized
@@ -259,6 +259,12 @@ def load_reset_flow_context(
     brief = dict(draft.get("brief_json") or {}) if draft else {}
     latest_loader = getattr(store, "latest_session_for_owner", None)
     latest_owned = latest_loader(open_id) if latest_loader is not None else None
+    all_sessions_loader = getattr(store, "all_sessions_for_owner", None)
+    owned_session_count = (
+        len(all_sessions_loader(open_id))
+        if all_sessions_loader is not None
+        else (1 if latest_owned is not None else 0)
+    )
     return ResetFlowContext(
         open_id=open_id,
         pending_type=str(pending.get("interaction_type")) if pending else None,
@@ -279,6 +285,7 @@ def load_reset_flow_context(
             if latest_owned
             else None
         ),
+        owned_session_count=owned_session_count,
     )
 
 
@@ -295,6 +302,12 @@ def available_reset_scopes(context: ResetFlowContext) -> tuple[ResetScope, ...]:
             scopes.append(ResetScope.RESTART)
         if context.is_session_owner or context.is_admin:
             scopes.append(ResetScope.GAME)
+    if context.owned_session_count and (
+        context.is_admin or context.is_session_owner
+    ):
+        scopes.append(ResetScope.ALL_GAMES)
+    elif context.is_admin and context.has_draft:
+        scopes.append(ResetScope.ALL_GAMES)
     if (
         context.can_reconfigure
         and context.draft_id is None
@@ -312,6 +325,7 @@ def reset_scope_requires_confirmation(scope: ResetScope) -> bool:
         ResetScope.GAME,
         ResetScope.RESTART,
         ResetScope.RECONFIGURE,
+        ResetScope.ALL_GAMES,
     }
 
 

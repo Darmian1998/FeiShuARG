@@ -65,6 +65,7 @@ class IntentResult(BaseModel):
         "restart",
         "reconfigure",
         "conversation",
+        "all_games",
         "unclear",
     ] | None = None
 
@@ -99,6 +100,7 @@ class IntentRouterAgent:
                 "必须结合 decision_context 中当前是否有故事编辑器、创建草稿、配置阶段和运行中 Session。"
                 "S=清空或重写当前故事；C=只重置人数、内容量、图片等本局设置；"
                 "D=放弃当前创建草稿并回到入口；G=结束并清理整个游戏；"
+                "A=结束并清理自己创建的所有游戏；"
                 "R=保留同一世界和当前内容量，直接从头重新开一局；"
                 "P=保留世界设定，但先重新选择轻量、完整或丰富，暂不直接开局；"
                 "V=让机器人不再参考先前聊天；U=仍然不明确。"
@@ -284,12 +286,13 @@ class IntentRouterAgent:
                 "C": "config",
                 "D": "draft",
                 "G": "game",
+                "A": "all_games",
                 "R": "restart",
                 "P": "reconfigure",
                 "V": "conversation",
                 "U": "unclear",
             }
-            code_match = re.search(r"(?:^|[^A-Z])([SCDGRPVU])(?:[^A-Z]|$)", raw_text.upper())
+            code_match = re.search(r"(?:^|[^A-Z])([SCDGAPRVU])(?:[^A-Z]|$)", raw_text.upper())
             confidence_match = re.search(
                 r"(0(?:\.\d+)?|1(?:\.0+)?|\d{1,3}\s*%)",
                 raw_text,

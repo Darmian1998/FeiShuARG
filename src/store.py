@@ -1445,6 +1445,30 @@ class Store:
             row["game_plan"] = json.loads(row["game_plan"])
         return row
 
+    def all_sessions_for_owner(
+        self,
+        owner_open_id: str,
+        *,
+        limit: int = 1000,
+    ) -> list[dict]:
+        with self.connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT session_id, owner_open_id, title, status, game_plan,
+                       created_at, cleaned_at
+                FROM sessions
+                WHERE owner_open_id = %s
+                ORDER BY created_at DESC
+                LIMIT %s
+                """,
+                (owner_open_id, limit),
+            )
+            rows = list(cursor.fetchall())
+        for row in rows:
+            if isinstance(row.get("game_plan"), str):
+                row["game_plan"] = json.loads(row["game_plan"])
+        return rows
+
     def finished_sessions_for_owner(
         self,
         owner_open_id: str,

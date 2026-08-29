@@ -3,6 +3,7 @@ import unittest
 from src.cleanup import (
     cleanup_finished_session,
     cleanup_running_session_for_replacement,
+    reset_all_owned_games,
     reset_current_state,
 )
 
@@ -31,6 +32,9 @@ class FakeResetStore:
 
     def session_by_id(self, session_id):
         return self.session if self.session and self.session["session_id"] == session_id else None
+
+    def all_sessions_for_owner(self, owner_open_id):
+        return [self.session] if self.session else []
 
     def session_resources(self, session_id):
         return [
@@ -120,6 +124,70 @@ class ResetTests(unittest.TestCase):
                 ("delete_doc", "doc"),
                 ("delete_chat", "chat"),
             ],
+        )
+
+    def test_reset_all_owned_games_cleans_every_session(self) -> None:
+        class AllGamesStore(FakeResetStore):
+            def __init__(self) -> None:
+                super().__init__()
+                self.sessions = [
+                    {
+                        "session_id": "s1",
+                        "owner_open_id": "ou_test",
+                        "status": "finished",
+                    },
+                    {
+                        "session_id": "s2",
+                        "owner_open_id": "ou_test",
+                        "status": "running",
+                    },
+                ]
+                self.session = self.sessions[0]
+                self.cleaned_sessions = []
+
+            def all_sessions_for_owner(self, owner_open_id):
+                return list(self.sessions)
+
+            def session_by_id(self, session_id):
+                return next(
+                    (item for item in self.sessions if item["session_id"] == session_id),
+                    None,
+                )
+
+            def session_resources(self, session_id):
+                return [
+                    {
+                        "id": 1 if session_id == "s1" else 2,
+                        "resource_type": "chat",
+                        "resource_id": f"chat-{session_id}",
+                        "metadata": {},
+                        "cleanup_status": "pending",
+                    }
+                ]
+
+            def mark_session_cleaned(self, session_id, status="cleaned"):
+                self.cleaned_sessions.append((session_id, status))
+
+        store = AllGamesStore()
+        gateway = FakeGateway()
+
+        result = reset_all_owned_games(
+            type("Settings", (), {"app_id": "cli_test"})(),
+            "ou_test",
+            store=store,
+            gateway=gateway,
+        )
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.sessions_cleaned, 2)
+        self.assertEqual(result.dissolved_chats, 2)
+        self.assertEqual(
+            store.cleaned_sessions,
+            [("s1", "reset"), ("s2", "reset")],
+        )
+        self.assertEqual(
+            gateway.calls,
+            [("delete_chat", "chat-s1"), ("delete_chat", "chat-s2")],
         )
 
     def test_replacement_cleanup_preserves_ready_draft_and_pending_action(self):

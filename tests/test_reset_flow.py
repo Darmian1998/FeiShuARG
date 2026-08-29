@@ -65,8 +65,8 @@ class ResetFlowTests(unittest.TestCase):
             "重置本局设置": ResetScope.CONFIG,
             "放弃本次创建": ResetScope.DRAFT,
             "重置整个游戏": ResetScope.GAME,
-            "重置所有游戏": ResetScope.GAME,
-            "重置全部游戏": ResetScope.GAME,
+            "重置所有游戏": ResetScope.ALL_GAMES,
+            "重置全部游戏": ResetScope.ALL_GAMES,
             "重置一下状态": ResetScope.GAME,
             "我想重新开始": ResetScope.RESTART,
             "重新开始游戏": ResetScope.RESTART,
@@ -76,7 +76,7 @@ class ResetFlowTests(unittest.TestCase):
             "重新选择内容量": ResetScope.RECONFIGURE,
             "清空对话": ResetScope.CONVERSATION,
             "退出并重置": ResetScope.GAME,
-            "所有状态都重置一下，我想重新开始": ResetScope.GAME,
+            "所有状态都重置一下，我想重新开始": ResetScope.ALL_GAMES,
         }
         for text, expected in cases.items():
             with self.subTest(text=text):
@@ -170,6 +170,14 @@ class ResetFlowTests(unittest.TestCase):
             available_reset_scopes(single_owner),
             (ResetScope.RESTART, ResetScope.GAME, ResetScope.CONVERSATION),
         )
+        all_games_owner = context(
+            session_id="s1",
+            session_owner_open_id="ou_test",
+            session_player_count=1,
+            is_session_owner=True,
+            owned_session_count=2,
+        )
+        self.assertIn(ResetScope.ALL_GAMES, available_reset_scopes(all_games_owner))
         multiplayer_member = context(
             session_id="s1",
             session_owner_open_id="ou_owner",
@@ -218,6 +226,7 @@ class ResetFlowTests(unittest.TestCase):
             ResetScope.DRAFT,
             ResetScope.GAME,
             ResetScope.RESTART,
+            ResetScope.ALL_GAMES,
         ):
             self.assertTrue(reset_scope_requires_confirmation(scope))
         self.assertFalse(reset_scope_requires_confirmation(ResetScope.CONFIG))
@@ -275,6 +284,23 @@ class ResetFlowTests(unittest.TestCase):
             if button["name"] == RESET_CONFIRM_ACTION
         )
         self.assertTrue(compound_button["value"]["clear_conversation"])
+
+    def test_all_games_confirmation_names_the_full_owned_scope(self) -> None:
+        current = context(
+            session_id="s1",
+            session_owner_open_id="ou_test",
+            session_player_count=1,
+            is_session_owner=True,
+            owned_session_count=3,
+        )
+
+        card = build_reset_confirmation_card(current, ResetScope.ALL_GAMES)
+        serialized = str(card)
+
+        self.assertIn("要结束并清理所有游戏吗？", serialized)
+        self.assertIn("你创建过的所有游戏", serialized)
+        self.assertIn("全部清理", serialized)
+        self.assertNotIn("这一局", serialized)
 
     def test_game_reset_confirmation_is_natural_and_compact(self) -> None:
         current = context(
@@ -349,7 +375,7 @@ class ResetFlowTests(unittest.TestCase):
                 return None
 
             def system_role(self, app_id, open_id):
-                return None
+                return "admin"
 
         orchestrator = ResetTurnOrchestrator(
             SimpleNamespace(app_id="app"),
@@ -380,7 +406,10 @@ class ResetFlowTests(unittest.TestCase):
             confirmed.plan.kinds,
             (TurnActionKind.RESET_STATE.value,),
         )
-        self.assertEqual(confirmed.plan.actions[0].payload["scope"], "draft")
+        self.assertEqual(
+            confirmed.plan.actions[0].payload["scope"],
+            "all_games",
+        )
         self.assertEqual(confirmed.plan.source, "card")
 
 

@@ -523,6 +523,45 @@ def run() -> None:
                 active_game_resets.discard(requester_open_id)
             worker_store.close()
 
+    def complete_all_games_reset(
+        requester_open_id: str,
+        card_message_id: str,
+        clear_conversation_after: bool = False,
+        source_schema_v2: bool = False,
+    ) -> None:
+        worker_store = Store(settings)
+        worker_gateway = FeishuGateway(settings)
+        try:
+            _, text = ResetWorkflowExecutor(
+                settings,
+                worker_store,
+                gateway=worker_gateway,
+            ).reset_all_games(
+                requester_open_id,
+                clear_conversation_after=clear_conversation_after,
+            )
+            worker_gateway.update_progress_card(
+                card_message_id,
+                text,
+                streaming=False,
+                schema_v2=source_schema_v2,
+            )
+        except Exception:
+            LOGGER.exception("重置所有游戏失败：open_id=%s", requester_open_id)
+            try:
+                worker_gateway.update_progress_card(
+                    card_message_id,
+                    "这次没有完成所有游戏的重置，尚有记录保留，可以稍后重试。",
+                    streaming=False,
+                    schema_v2=source_schema_v2,
+                )
+            except Exception:
+                LOGGER.exception("更新所有游戏重置失败卡片失败")
+        finally:
+            with game_reset_lock:
+                active_game_resets.discard(requester_open_id)
+            worker_store.close()
+
     def complete_game_reconfigure(
         open_id: str,
         reconfigure_plan: GameReconfigurePlan,
@@ -2517,11 +2556,18 @@ def run() -> None:
             )
             return True
 
-        if scope == ResetScope.GAME:
-            if not (context.is_session_owner or context.is_admin):
+        if scope in {ResetScope.GAME, ResetScope.ALL_GAMES}:
+            if not (
+                context.is_session_owner
+                or context.is_admin
+            ):
                 gateway.reply_text(
                     message_id,
-                    "只有本局发起人或系统管理员可以重置整个游戏。",
+                    (
+                        "只有当前游戏发起人或系统管理员可以重置这局。"
+                        if scope == ResetScope.GAME
+                        else "只有游戏发起人或系统管理员可以清理所有游戏。"
+                    ),
                 )
                 return True
             with game_reset_lock:
@@ -2531,15 +2577,27 @@ def run() -> None:
                 active_game_resets.add(open_id)
             card_message_id = gateway.reply_progress_card(
                 message_id,
-                "正在取消草稿，并清理当前游戏、临时群、文档和权限。",
+                (
+                    "正在取消草稿，并清理当前游戏、临时群、文档和权限。"
+                    if scope == ResetScope.GAME
+                    else "正在取消草稿，并清理你创建过的所有游戏、临时群、文档和权限。"
+                ),
             )
-            deployment_executor.submit(
-                complete_game_reset,
-                open_id,
-                context.session_owner_open_id or open_id,
-                card_message_id,
-                clear_conversation_after,
-            )
+            if scope == ResetScope.GAME:
+                deployment_executor.submit(
+                    complete_game_reset,
+                    open_id,
+                    context.session_owner_open_id or open_id,
+                    card_message_id,
+                    clear_conversation_after,
+                )
+            else:
+                deployment_executor.submit(
+                    complete_all_games_reset,
+                    open_id,
+                    card_message_id,
+                    clear_conversation_after,
+                )
             return True
 
         gateway.reply_text(message_id, "这次重置范围已经失效，请重新发起。")
@@ -3935,11 +3993,15 @@ def run() -> None:
                         toast="已经开始重新部署。",
                     )
 
-                if scope == ResetScope.GAME:
+                if scope in {ResetScope.GAME, ResetScope.ALL_GAMES}:
                     if not (context.is_session_owner or context.is_admin):
                         return card_action_response(
                             toast_type="error",
-                            toast="只有本局发起人或系统管理员可以重置整个游戏。",
+                            toast=(
+                                "只有当前游戏发起人或系统管理员可以重置这局。"
+                                if scope == ResetScope.GAME
+                                else "只有游戏发起人或系统管理员可以清理所有游戏。"
+                            ),
                         )
                     with game_reset_lock:
                         if open_id in active_game_resets:
@@ -3948,25 +4010,47 @@ def run() -> None:
                                 toast="整个游戏正在重置中。",
                             )
                         active_game_resets.add(open_id)
-                    deployment_executor.submit(
-                        complete_game_reset,
-                        open_id,
-                        context.session_owner_open_id or open_id,
-                        message_id,
-                        clear_conversation_after,
-                        True,
-                    )
+                    if scope == ResetScope.GAME:
+                        deployment_executor.submit(
+                            complete_game_reset,
+                            open_id,
+                            context.session_owner_open_id or open_id,
+                            message_id,
+                            clear_conversation_after,
+                            True,
+                        )
+                    else:
+                        deployment_executor.submit(
+                            complete_all_games_reset,
+                            open_id,
+                            message_id,
+                            clear_conversation_after,
+                            True,
+                        )
                     return card_action_response(
                         card=build_markdown_info_card(
-                            title="正在重置整个游戏",
+                            title=(
+                                "正在重置整个游戏"
+                                if scope == ResetScope.GAME
+                                else "正在重置所有游戏"
+                            ),
                             markdown_content=(
-                                "正在取消未完成的草稿，并收好当前游戏的临时群、"
-                                "线索文档和权限。"
+                                (
+                                    "正在取消未完成的草稿，并收好当前游戏的临时群、"
+                                    "线索文档和权限。"
+                                    if scope == ResetScope.GAME
+                                    else "正在取消未完成的草稿，并收好你创建过的所有游戏的"
+                                    "临时群、线索文档和权限。"
+                                )
                             ),
                             template="red",
                         ),
                         toast_type="success",
-                        toast="整局清理已经开始。",
+                        toast=(
+                            "整局清理已经开始。"
+                            if scope == ResetScope.GAME
+                            else "所有游戏清理已经开始。"
+                        ),
                     )
             if action_name == GAMEPLAY_STEP_ACTION:
                 from .application.game_channel_router import (

@@ -4,7 +4,7 @@ from ..cards import (
     build_markdown_info_card,
     build_player_selection_card,
 )
-from ..cleanup import ResetResult, reset_current_state
+from ..cleanup import ResetResult, reset_all_owned_games, reset_current_state
 from ..config import Settings
 from ..feishu import FeishuGateway
 from ..store import Store
@@ -114,6 +114,44 @@ class ResetWorkflowExecutor:
         if not details:
             details.append("当前游戏状态已清理")
         return result, "整个游戏已经重置。" + "；".join(details) + "。"
+
+    def reset_all_games(
+        self,
+        requester_open_id: str,
+        *,
+        clear_conversation_after: bool = False,
+    ) -> tuple[ResetResult, str]:
+        if self.gateway is None:
+            raise RuntimeError("全部游戏清理需要飞书网关")
+        result = reset_all_owned_games(
+            self.settings,
+            requester_open_id,
+            store=self.store,
+            gateway=self.gateway,
+        )
+        self._clear_routing(requester_open_id)
+        if clear_conversation_after:
+            self.store.clear_dialog_memory(
+                self.settings.app_id,
+                requester_open_id,
+            )
+        if not result.success:
+            return result, (
+                "全部游戏已经开始清理，但仍有部分临时资源没有收好。"
+                "其他已经处理完成的游戏不受影响，可以安全重试未完成部分。"
+            )
+        details: list[str] = []
+        if result.sessions_cleaned:
+            details.append(f"{result.sessions_cleaned} 局游戏已结束")
+        if result.dissolved_chats:
+            details.append(f"{result.dissolved_chats} 个临时群已解散")
+        if result.deleted_documents:
+            details.append(f"{result.deleted_documents} 份临时文档已删除")
+        if result.cancelled_drafts:
+            details.append("未完成的创建草稿已取消")
+        if not details:
+            details.append("当前没有需要清理的游戏或草稿")
+        return result, "所有游戏已经重置。" + "；".join(details) + "。"
 
     def _clear_routing(self, open_id: str) -> None:
         clear_routing_context(
